@@ -1,0 +1,13 @@
+@model List<Pet>
+@{ ViewData["Title"] = "Patients"; string? search = ViewBag.Search; }
+<div class="page-head"><div><h1>Patients</h1><p>Pets you have an approved or completed consultation with.</p></div></div>
+<form method="get" class="pc-card filter-bar"><div class="flex-grow-1"><label class="form-label" for="search">Search</label><input id="search" name="search" value="@search" class="form-control" placeholder="Pet, breed or owner" /></div><button class="btn btn-primary" type="submit">Search</button>@if (!string.IsNullOrEmpty(search)) { <a class="btn btn-soft" asp-action="Index">Clear</a> }</form>
+<div class="pc-card">
+@if (Model.Count == 0) { <partial name="_EmptyState" model='new EmptyStateModel("bi-clipboard2-pulse", "No patients yet", "When you approve a consultation, the pet appears here and you can review its history.")' /> }
+else
+{
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Pet</th><th>Type</th><th>Age</th><th>Owner</th><th></th></tr></thead><tbody>
+    @foreach (var p in Model) { <tr><td><div class="d-flex gap-2 align-items-center"><img src="@Url.Action("Pet", "Files", new { area = "", id = p.Id })" alt="" width="44" height="44" class="rounded-3" style="object-fit:cover" /><strong>@p.Name</strong></div></td><td>@p.Species.Pretty(), @p.Breed</td><td>@p.AgeText</td><td>@p.Owner.FullName</td><td class="text-end"><a class="btn btn-sm btn-soft" asp-action="Details" asp-route-id="@p.Id">Open</a></td></tr> }
+    </tbody></table></div>
+}
+</div>

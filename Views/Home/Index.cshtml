@@ -1,0 +1,142 @@
+@model LandingViewModel
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Pet health records, reminders and vets";
+    ViewData["FullBleed"] = true;
+}
+
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <h1>Every vaccine, visit and meal, remembered.</h1>
+                <p class="lead">PetCare keeps your pet's health records, care reminders and veterinary consultations in one calm place, so nothing important slips by.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="RegisterOwner">Create a free account</a>
+                    <a class="btn btn-soft btn-lg" asp-controller="Articles" asp-action="Index">Browse care tips</a>
+                </div>
+                <p class="small text-muted mt-3 mb-0"><i class="bi bi-patch-check-fill text-success me-1"></i>Veterinarians are reviewed by an administrator before they can see any record.</p>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-stage" aria-hidden="true">
+                    <div class="hero-blob"></div>
+                    <img class="hero-art" src="~/images/hero.svg" alt="" />
+                    <div class="float-card fc-1"><span class="fc-icon tone-coral"><i class="bi bi-shield-plus"></i></span><div><strong>Rabies booster</strong><span class="sub">Luna is due in 2 days</span></div></div>
+                    <div class="float-card fc-2"><span class="fc-icon tone-teal"><i class="bi bi-calendar-check"></i></span><div><strong>Consultation approved</strong><span class="sub">Dr. Salma, Thursday 10:30</span></div></div>
+                    <div class="float-card fc-3"><span class="fc-icon tone-sage"><i class="bi bi-cup-hot"></i></span><div><strong>Dinner time</strong><span class="sub">Max, 6:00 PM</span></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-title">
+            <h2>Everything your pet's routine needs</h2>
+            <p>Built for people who love their animals and forget a date now and then.</p>
+        </div>
+        <div class="row g-3">
+            @{
+                var features = new[]
+                {
+                    ("bi-balloon-heart", "tone-sage", "Pet profiles", "Add dogs and cats with breed, age and a photo. Keep as many pets as you have."),
+                    ("bi-journal-medical", "tone-teal", "Medical history", "Vaccinations, treatments, checkups and reports in a clear timeline."),
+                    ("bi-alarm", "tone-coral", "Smart reminders", "Vaccines, medication, feeding and grooming, with a heads-up before each one."),
+                    ("bi-chat-heart", "tone-teal", "Ask a vet", "Book a consultation and chat with a verified veterinarian about your pet."),
+                    ("bi-lightbulb", "tone-amber", "Guides and tips", "Care advice for your pet's type, plus a short quiz for future owners."),
+                    ("bi-life-preserver", "tone-sage", "Support when you need it", "Send a ticket or a complaint and follow the answer in the app.")
+                };
+            }
+            @foreach (var f in features)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="pc-card feature">
+                        <span class="stat-icon @f.Item2"><i class="bi @f.Item1"></i></span>
+                        <h3>@f.Item3</h3>
+                        <p>@f.Item4</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" id="how">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-5">
+                <div class="section-title mb-0">
+                    <h2>Up and running in three steps</h2>
+                    <p>No setup, no paperwork. Start with one pet and grow from there.</p>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="step"><span class="step-no">1</span><div><h3 class="h5 mb-1">Create your account and add a pet</h3><p class="text-muted mb-0">Tell us the name, breed and birthday. A photo is optional.</p></div></div>
+                <div class="step"><span class="step-no">2</span><div><h3 class="h5 mb-1">Record health and set reminders</h3><p class="text-muted mb-0">Log vaccines and checkups, then choose when PetCare should remind you.</p></div></div>
+                <div class="step mb-0"><span class="step-no">3</span><div><h3 class="h5 mb-1">Book a vet when you have a question</h3><p class="text-muted mb-0">Pick a veterinarian, choose a time, and share your pet's history with them.</p></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="vets">
+    <div class="container">
+        <div class="vet-panel">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <h2>Veterinary care you can trust</h2>
+                    <p>@(Model.ApprovedVets > 0 ? $"{Model.ApprovedVets} approved veterinarian{(Model.ApprovedVets == 1 ? "" : "s")} on PetCare." : "Veterinarians apply with their documents and wait for approval.") Every application is reviewed by an administrator, and a vet only sees the pets they have an appointment with.</p>
+                    <ul>
+                        <li><i class="bi bi-check-circle-fill"></i>Receive appointment requests and set your own weekly hours.</li>
+                        <li><i class="bi bi-check-circle-fill"></i>Review a pet's history before the consultation.</li>
+                        <li><i class="bi bi-check-circle-fill"></i>Add records and advice that the owner sees right away.</li>
+                    </ul>
+                    <a class="btn btn-coral" asp-controller="Account" asp-action="RegisterVet">Apply as a veterinarian</a>
+                </div>
+                <div class="col-lg-5 text-center d-none d-lg-block"><i class="bi bi-heart-pulse" style="font-size:7rem;color:var(--pc-sage)"></i></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 section-title">
+            <div><h2 class="mb-1">Fresh from the pet-care guide</h2><p class="mb-0">Short, practical reads for new and experienced owners.</p></div>
+            <a asp-controller="Articles" asp-action="Index" class="btn btn-soft">All tips</a>
+        </div>
+        @if (Model.Articles.Count == 0)
+        {
+            <partial name="_EmptyState" model='new EmptyStateModel("bi-journal-richtext", "Tips are on the way", "Our team is preparing the first articles.")' />
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var a in Model.Articles)
+                {
+                    <div class="col-md-4">
+                        <a class="pc-card tip-card cat-@a.Category" asp-controller="Articles" asp-action="Details" asp-route-slug="@a.Slug">
+                            <div class="tip-top"></div>
+                            <div class="tip-body">
+                                <span class="badge-soft badge-soft-neutral align-self-start">@a.Category</span>
+                                <h3>@a.Title</h3>
+                                <p>@a.Summary</p>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="container">
+        <div class="cta-band">
+            <h2>Give your pet a routine that remembers itself</h2>
+            <p class="text-muted mb-4">It takes about two minutes to add your first pet.</p>
+            <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="RegisterOwner">Get started</a>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,3 @@
+@model MedicalRecordFormViewModel
+@{ ViewData["Title"] = Model.Id > 0 ? "Edit record" : "New record"; }
+<partial name="_RecordForm" model="Model" />

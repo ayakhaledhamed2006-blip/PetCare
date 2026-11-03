@@ -1,0 +1,14 @@
+@{ Layout = "_AuthLayout"; ViewData["Title"] = "Create an account"; ViewData["SideTitle"] = "Join PetCare and put your pet's care in order."; }
+<h1 class="h2 mb-1">Create your account</h1>
+<p class="text-muted mb-4">Choose how you will use PetCare.</p>
+<div class="d-grid gap-3">
+    <a class="pc-card pc-card-body text-decoration-none d-flex gap-3 align-items-center" asp-action="RegisterOwner">
+        <span class="stat-icon tone-sage"><i class="bi bi-balloon-heart"></i></span>
+        <span><strong class="d-block text-body">I am a pet owner</strong><span class="text-muted">Track health, reminders and book consultations.</span></span>
+    </a>
+    <a class="pc-card pc-card-body text-decoration-none d-flex gap-3 align-items-center" asp-action="RegisterVet">
+        <span class="stat-icon tone-teal"><i class="bi bi-heart-pulse"></i></span>
+        <span><strong class="d-block text-body">I am a veterinarian</strong><span class="text-muted">Apply for approval, then receive appointment requests.</span></span>
+    </a>
+</div>
+<p class="text-center mt-4 mb-0">Already have an account? <a asp-action="Login" class="fw-bold">Sign in</a></p>

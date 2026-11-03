@@ -1,0 +1,3 @@
+@model MedicalRecord
+@{ ViewData["Title"] = Model.Title; ViewData["Mode"] = "Owner"; ViewData["CanEdit"] = true; }
+<partial name="_RecordDetail" model="Model" view-data="ViewData" />

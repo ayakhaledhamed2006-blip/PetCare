@@ -1,0 +1,3 @@
+Create the solution file once (from this folder):
+  dotnet new sln -n PetCare
+  dotnet sln add PetCare.csproj tests/PetCare.Tests/PetCare.Tests.csproj

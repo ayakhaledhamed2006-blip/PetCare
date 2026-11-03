@@ -1,0 +1,11 @@
+@model PetDetailsViewModel
+@{ var p = Model.Pet; ViewData["Title"] = p.Name; ViewData["Mode"] = "Vet"; }
+<div class="page-head">
+    <div class="d-flex gap-3 align-items-center">
+        <img class="pet-avatar" src="@Url.Action("Pet", "Files", new { area = "", id = p.Id })" alt="Photo of @p.Name" />
+        <div><a asp-action="Index" class="btn btn-link px-0 py-0"><i class="bi bi-arrow-left me-1"></i>Patients</a><h1>@p.Name</h1>
+        <div class="pet-facts"><span><i class="bi bi-tag"></i>@p.Species.Pretty(), @p.Breed</span><span><i class="bi bi-gender-ambiguous"></i>@p.Gender</span><span><i class="bi bi-cake2"></i>@p.AgeText old</span><span><i class="bi bi-person"></i>Owner: @p.Owner.FullName</span>@if (!string.IsNullOrWhiteSpace(p.HealthStatus)) { <span><i class="bi bi-heart-pulse"></i>@p.HealthStatus</span> }</div></div>
+    </div>
+    <a class="btn btn-primary" asp-controller="Records" asp-action="Create" asp-route-petId="@p.Id"><i class="bi bi-plus-lg me-1"></i>Add record</a>
+</div>
+<div class="pc-card"><div class="pc-card-head"><h2>Medical history</h2></div><div class="pc-card-body"><partial name="_RecordTimeline" model="Model.Records" view-data="ViewData" /></div></div>

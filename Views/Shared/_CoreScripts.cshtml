@@ -1,0 +1,10 @@
+@* Local copies first (restored by LibMan); CDN fallback keeps the UI working if they are missing. *@
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script>window.bootstrap || document.write('<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"><\/script>')</script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script>window.jQuery || document.write('<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"><\/script>')</script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script>(window.jQuery && jQuery.validator) || document.write('<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.20.0/dist/jquery.validate.min.js"><\/script>')</script>
+<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>(window.jQuery && jQuery.validator && jQuery.validator.unobtrusive) || document.write('<script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"><\/script>')</script>
+<script src="~/js/site.js" asp-append-version="true"></script>

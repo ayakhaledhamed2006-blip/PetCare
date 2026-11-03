@@ -1,0 +1,43 @@
+/* ---------- landing ---------- */
+.hero { padding: 4rem 0 3rem; overflow: hidden; }
+.hero h1 { font-size: clamp(2.2rem, 4.2vw + .8rem, 3.9rem); line-height: 1.07; max-width: 14ch; }
+.hero .lead { font-size: 1.15rem; color: var(--pc-muted); max-width: 46ch; margin: 1.2rem 0 1.8rem; }
+.hero-stage { position: relative; min-height: 440px; }
+.hero-blob { position: absolute; inset: 0 0 0 8%; background: var(--pc-sage-soft); border-radius: 46% 54% 42% 58% / 52% 44% 56% 48%; }
+.hero-art { position: absolute; inset: 6% 6% 4% 14%; width: 80%; height: 90%; }
+.float-card { position: absolute; background: #fff; border-radius: 16px; padding: .85rem 1rem; box-shadow: var(--pc-shadow-lg); display: flex; gap: .75rem; align-items: center; font-size: .9rem; }
+.float-card .fc-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 1.15rem; flex: none; }
+.float-card strong { display: block; line-height: 1.2; }
+.float-card span.sub { color: var(--pc-muted); font-size: .82rem; }
+.fc-1 { left: -2%; top: 10%; max-width: 270px; }
+.fc-2 { right: -1%; bottom: 14%; max-width: 250px; }
+.fc-3 { left: 6%; bottom: 3%; max-width: 230px; }
+@media (max-width: 991px) { .hero { padding-top: 2rem; } .hero-stage { min-height: 380px; margin-top: 1.5rem; } .fc-1 { left: 0; } .fc-2 { right: 0; } }
+@media (max-width: 575px) { .float-card { padding: .6rem .75rem; } .fc-3 { display: none; } }
+.section { padding: 4rem 0; }
+.section-alt { background: var(--pc-cream-2); }
+.section-title { max-width: 40rem; margin-bottom: 2.2rem; }
+.section-title p { color: var(--pc-muted); font-size: 1.05rem; }
+.feature { padding: 1.5rem; height: 100%; }
+.feature .stat-icon { margin-bottom: 1rem; }
+.feature h3 { font-size: 1.1rem; }
+.feature p { color: var(--pc-muted); margin: 0; }
+.step { display: flex; gap: 1.1rem; margin-bottom: 1.6rem; }
+.step-no { width: 44px; height: 44px; border-radius: 50%; background: var(--pc-teal); color: #fff; font-weight: 800; display: grid; place-items: center; flex: none; }
+.vet-panel { background: var(--pc-teal-night); color: #dcecea; border-radius: 28px; padding: 3rem; position: relative; overflow: hidden; }
+.vet-panel h2 { color: #fff; }
+.vet-panel ul { list-style: none; padding: 0; margin: 1.2rem 0 1.8rem; }
+.vet-panel li { display: flex; gap: .6rem; margin-bottom: .6rem; }
+.vet-panel li i { color: var(--pc-sage); }
+@media (max-width: 575px) { .vet-panel { padding: 1.7rem; border-radius: 20px; } }
+.tip-card { overflow: hidden; display: flex; flex-direction: column; height: 100%; text-decoration: none; color: inherit; }
+.tip-card:hover { color: inherit; border-color: var(--pc-sage); }
+.tip-top { height: 8px; background: var(--pc-sage); }
+.tip-card.cat-Nutrition .tip-top { background: var(--pc-coral); }
+.tip-card.cat-Grooming .tip-top { background: var(--pc-teal); }
+.tip-card.cat-Training .tip-top { background: #d8a43c; }
+.tip-card.cat-Behavior .tip-top { background: #7f6fb0; }
+.tip-card .tip-body { padding: 1.3rem; flex: 1; display: flex; flex-direction: column; gap: .5rem; }
+.tip-card h3 { font-size: 1.1rem; margin: 0; }
+.tip-card p { color: var(--pc-muted); margin: 0; flex: 1; }
+.cta-band { background: var(--pc-sage-soft); border-radius: 28px; padding: 3rem; text-align: center; }

@@ -1,0 +1,13 @@
+@model ComplaintFormViewModel
+@{ ViewData["Title"] = "File a complaint"; var vets = ViewBag.Vets as List<SelectListItem> ?? new List<SelectListItem>(); }
+<div class="page-head"><div><h1>File a complaint</h1><p>An administrator will review it and respond here.</p></div></div>
+<form asp-action="NewComplaint" method="post" class="pc-card pc-card-body" style="max-width:760px" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="mb-3"><label asp-for="Subject" class="form-label"></label><input asp-for="Subject" class="form-control" /><span asp-validation-for="Subject" class="field-validation-error"></span></div>
+    @if (vets.Count > 0)
+    {
+        <div class="mb-3"><label asp-for="AgainstUserId" class="form-label"></label><select asp-for="AgainstUserId" asp-items="vets" class="form-select"><option value="">Not about a specific veterinarian</option></select></div>
+    }
+    <div class="mb-4"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="6"></textarea><span asp-validation-for="Description" class="field-validation-error"></span></div>
+    <div class="d-flex gap-2"><button class="btn btn-primary" type="submit" data-busy>Submit complaint</button><a class="btn btn-soft" asp-action="Index">Cancel</a></div>
+</form>

@@ -1,0 +1,18 @@
+@model List<Appointment>
+@{ ViewData["Title"] = "Appointments"; AppointmentStatus? status = ViewBag.Status; }
+<div class="page-head"><div><h1>Appointments</h1><p>Consultation requests and scheduled visits.</p></div></div>
+<ul class="nav nav-pills mb-3 gap-1 flex-wrap">
+    <li class="nav-item"><a class="nav-link @(status == null ? "active" : "")" asp-action="Index">All</a></li>
+    @foreach (var s in Enum.GetValues<AppointmentStatus>()) { <li class="nav-item"><a class="nav-link @(status == s ? "active" : "")" asp-action="Index" asp-route-status="@s">@s.Pretty()</a></li> }
+</ul>
+<div class="pc-card">
+@if (Model.Count == 0) { <partial name="_EmptyState" model='new EmptyStateModel("bi-calendar", "No appointments here", "Nothing matches this filter yet.")' /> }
+else
+{
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>When</th><th>Pet</th><th>Owner</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+        <tbody>@foreach (var a in Model) {
+            <tr><td>@a.ScheduledStartUtc.ToLocalString("ddd dd MMM, HH:mm")</td><td class="fw-bold">@a.Pet.Name</td><td>@a.Owner.FullName</td><td class="text-muted">@(a.Reason.Length > 50 ? a.Reason[..50] + "…" : a.Reason)</td><td><partial name="_StatusBadge" model="a.Status.ToString()" /></td><td class="text-end"><a class="btn btn-sm btn-soft" asp-action="Details" asp-route-id="@a.Id">Open</a></td></tr> }</tbody>
+    </table></div>
+}
+</div>

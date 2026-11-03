@@ -1,0 +1,38 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Overview";
+    int maxStatus = Math.Max(1, Model.AppointmentsByStatus.Select(x => x.Value).DefaultIfEmpty(0).Max());
+    int maxReg = Math.Max(1, Model.RegistrationsByDay.Select(x => x.Value).DefaultIfEmpty(0).Max());
+}
+<div class="page-head"><div><h1>Administration</h1><p>System summary and items waiting for review.</p></div></div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><a class="pc-card stat" asp-controller="Vets" asp-action="Index" asp-route-status="Pending"><span class="stat-icon tone-coral"><i class="bi bi-person-vcard"></i></span><div><div class="stat-value">@Model.PendingVets</div><div class="stat-label">Vet applications waiting</div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="pc-card stat" asp-controller="Complaints" asp-action="Index"><span class="stat-icon tone-amber"><i class="bi bi-flag"></i></span><div><div class="stat-value">@Model.OpenComplaints</div><div class="stat-label">Open complaints</div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="pc-card stat" asp-controller="Tickets" asp-action="Index"><span class="stat-icon tone-teal"><i class="bi bi-life-preserver"></i></span><div><div class="stat-value">@Model.OpenTickets</div><div class="stat-label">Open tickets</div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="pc-card stat" asp-controller="Articles" asp-action="Index"><span class="stat-icon tone-sage"><i class="bi bi-journal-richtext"></i></span><div><div class="stat-value">@Model.Articles</div><div class="stat-label">Published articles</div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="pc-card stat" asp-controller="Users" asp-action="Index" asp-route-role="PetOwner"><span class="stat-icon tone-sage"><i class="bi bi-people"></i></span><div><div class="stat-value">@Model.Owners</div><div class="stat-label">Pet owners</div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="pc-card stat" asp-controller="Vets" asp-action="Index" asp-route-status="Approved"><span class="stat-icon tone-teal"><i class="bi bi-heart-pulse"></i></span><div><div class="stat-value">@Model.Vets</div><div class="stat-label">Approved vets</div></div></a></div>
+    <div class="col-6 col-xl-3"><div class="pc-card stat"><span class="stat-icon tone-amber"><i class="bi bi-balloon-heart"></i></span><div><div class="stat-value">@Model.Pets</div><div class="stat-label">Pets registered</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="pc-card stat"><span class="stat-icon tone-coral"><i class="bi bi-calendar-check"></i></span><div><div class="stat-value">@Model.Appointments</div><div class="stat-label">Appointments</div></div></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="pc-card mb-4"><div class="pc-card-head"><h2>Veterinarian applications</h2><a class="btn btn-link btn-sm" asp-controller="Vets" asp-action="Index">All</a></div>
+        @if (Model.PendingList.Count == 0) { <partial name="_EmptyState" model='new EmptyStateModel("bi-person-check", "No pending applications", "New veterinarian applications will be listed here.")' /> }
+        else { <ul class="flat-list">@foreach (var v in Model.PendingList) { <li class="d-flex justify-content-between align-items-center gap-3"><div><a class="fw-bold" asp-controller="Vets" asp-action="Details" asp-route-id="@v.Id">@v.User.FullName</a><div class="small text-muted">@v.Specialization · applied @v.SubmittedAtUtc.ToLocalString("dd MMM")</div></div><a class="btn btn-sm btn-primary" asp-controller="Vets" asp-action="Details" asp-route-id="@v.Id">Review</a></li> }</ul> }
+        </div>
+        <div class="pc-card"><div class="pc-card-head"><h2>Recent activity</h2><a class="btn btn-link btn-sm" asp-controller="Audit" asp-action="Index">Full log</a></div>
+        @if (Model.RecentActivity.Count == 0) { <div class="pc-card-body text-muted">No activity yet.</div> }
+        else { <ul class="flat-list">@foreach (var l in Model.RecentActivity) { <li><div><strong>@l.Action</strong> <span class="text-muted">by @(l.UserName ?? "system")</span></div><div class="small text-muted">@l.TimestampUtc.ToLocalString()</div></li> }</ul> }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="pc-card mb-4"><div class="pc-card-head"><h2>Appointments by status</h2></div><div class="pc-card-body">
+        @if (Model.AppointmentsByStatus.Count == 0) { <span class="text-muted">No appointments yet.</span> }
+        @foreach (var (label, value) in Model.AppointmentsByStatus) { <div class="bar-row"><span>@label</span><div class="bar-track" role="img" aria-label="@label: @value"><div class="bar-fill" style="width:@(value * 100 / maxStatus)%"></div></div><strong>@value</strong></div> }
+        </div></div>
+        <div class="pc-card"><div class="pc-card-head"><h2>New accounts, last 7 days</h2></div><div class="pc-card-body">
+        @foreach (var (label, value) in Model.RegistrationsByDay) { <div class="bar-row"><span>@label</span><div class="bar-track" role="img" aria-label="@label: @value"><div class="bar-fill coral" style="width:@(value * 100 / maxReg)%"></div></div><strong>@value</strong></div> }
+        </div></div>
+    </div>
+</div>

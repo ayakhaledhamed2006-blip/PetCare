@@ -1,0 +1,24 @@
+@model ProfileViewModel
+@{ ViewData["Title"] = "My account"; var pw = ViewBag.PasswordForm as ChangePasswordViewModel ?? new ChangePasswordViewModel(); }
+<div class="page-head"><div><h1>My account</h1><p>Update your details and password.</p></div></div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <form asp-action="Profile" method="post" class="pc-card pc-card-body" novalidate>
+            <h2 class="h5 mb-3">Personal details</h2>
+            <div class="mb-3"><label class="form-label" for="email">Email</label><input id="email" class="form-control" value="@Model.Email" disabled /></div>
+            <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="field-validation-error"></span></div>
+            <div class="mb-4"><label asp-for="PhoneNumber" class="form-label"></label><input asp-for="PhoneNumber" class="form-control" type="tel" /><span asp-validation-for="PhoneNumber" class="field-validation-error"></span></div>
+            <button class="btn btn-primary" type="submit" data-busy>Save changes</button>
+        </form>
+    </div>
+    <div class="col-lg-6">
+        <form asp-action="ChangePassword" method="post" class="pc-card pc-card-body" novalidate>
+            <h2 class="h5 mb-3">Change password</h2>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="mb-3"><label class="form-label" for="CurrentPassword">Current password</label><input id="CurrentPassword" name="CurrentPassword" type="password" class="form-control" autocomplete="current-password" data-val="true" data-val-required="Enter your current password" /><span class="field-validation-valid" data-valmsg-for="CurrentPassword" data-valmsg-replace="true"></span></div>
+            <div class="mb-3"><label class="form-label" for="NewPassword">New password</label><input id="NewPassword" name="NewPassword" type="password" class="form-control" autocomplete="new-password" data-val="true" data-val-required="Choose a new password" /><span class="field-validation-valid" data-valmsg-for="NewPassword" data-valmsg-replace="true"></span></div>
+            <div class="mb-4"><label class="form-label" for="ConfirmPassword">Confirm new password</label><input id="ConfirmPassword" name="ConfirmPassword" type="password" class="form-control" autocomplete="new-password" data-val="true" data-val-equalto="The passwords do not match" data-val-equalto-other="*.NewPassword" /><span class="field-validation-valid" data-valmsg-for="ConfirmPassword" data-valmsg-replace="true"></span></div>
+            <button class="btn btn-soft" type="submit" data-busy>Change password</button>
+        </form>
+    </div>
+</div>

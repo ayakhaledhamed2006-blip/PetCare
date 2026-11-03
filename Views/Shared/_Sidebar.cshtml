@@ -1,0 +1,51 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    var area = (ViewContext.RouteData.Values["area"] as string) ?? "";
+    var controller = (ViewContext.RouteData.Values["controller"] as string) ?? "";
+    var action = (ViewContext.RouteData.Values["action"] as string) ?? "";
+    string Active(string a, string c, string? act = null) =>
+        string.Equals(area, a, StringComparison.OrdinalIgnoreCase) && string.Equals(controller, c, StringComparison.OrdinalIgnoreCase)
+        && (act == null || string.Equals(action, act, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+}
+@if (User.IsInRole(AppRoles.Admin))
+{
+    <a class="side-link @Active("Admin", "Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1x2"></i>Overview</a>
+    <div class="side-heading">People</div>
+    <a class="side-link @Active("Admin", "Vets")" asp-area="Admin" asp-controller="Vets" asp-action="Index"><i class="bi bi-person-vcard"></i>Veterinarians</a>
+    <a class="side-link @Active("Admin", "Users")" asp-area="Admin" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i>Users</a>
+    <div class="side-heading">Content</div>
+    <a class="side-link @Active("Admin", "Articles")" asp-area="Admin" asp-controller="Articles" asp-action="Index"><i class="bi bi-journal-richtext"></i>Care articles</a>
+    <a class="side-link @Active("Admin", "Announcements")" asp-area="Admin" asp-controller="Announcements" asp-action="Index"><i class="bi bi-megaphone"></i>Announcements</a>
+    <div class="side-heading">Support</div>
+    <a class="side-link @Active("Admin", "Complaints")" asp-area="Admin" asp-controller="Complaints" asp-action="Index"><i class="bi bi-flag"></i>Complaints</a>
+    <a class="side-link @Active("Admin", "Tickets")" asp-area="Admin" asp-controller="Tickets" asp-action="Index"><i class="bi bi-life-preserver"></i>Support tickets</a>
+    <div class="side-heading">System</div>
+    <a class="side-link @Active("Admin", "Settings")" asp-area="Admin" asp-controller="Settings" asp-action="Index"><i class="bi bi-sliders"></i>Settings</a>
+    <a class="side-link @Active("Admin", "Audit")" asp-area="Admin" asp-controller="Audit" asp-action="Index"><i class="bi bi-clock-history"></i>Activity log</a>
+}
+else if (User.IsInRole(AppRoles.Veterinarian))
+{
+    <a class="side-link @Active("Vet", "Dashboard")" asp-area="Vet" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1x2"></i>Overview</a>
+    <a class="side-link @Active("Vet", "Appointments")" asp-area="Vet" asp-controller="Appointments" asp-action="Index"><i class="bi bi-calendar-check"></i>Appointments</a>
+    <a class="side-link @Active("Vet", "Patients")" asp-area="Vet" asp-controller="Patients" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i>Patients</a>
+    <a class="side-link @Active("Vet", "Profile")" asp-area="Vet" asp-controller="Profile" asp-action="Index"><i class="bi bi-person-badge"></i>My profile</a>
+    <div class="side-heading">Help</div>
+    <a class="side-link @Active("", "Articles")" asp-area="" asp-controller="Articles" asp-action="Index"><i class="bi bi-journal-richtext"></i>Care articles</a>
+    <a class="side-link @Active("", "Support")" asp-area="" asp-controller="Support" asp-action="Index"><i class="bi bi-life-preserver"></i>Support</a>
+    <a class="side-link @Active("", "Account")" asp-area="" asp-controller="Account" asp-action="Profile"><i class="bi bi-gear"></i>Account</a>
+}
+else
+{
+    <a class="side-link @Active("Owner", "Dashboard")" asp-area="Owner" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1x2"></i>Overview</a>
+    <a class="side-link @Active("Owner", "Pets")" asp-area="Owner" asp-controller="Pets" asp-action="Index"><i class="bi bi-balloon-heart"></i>My pets</a>
+    <a class="side-link @Active("Owner", "Reminders")" asp-area="Owner" asp-controller="Reminders" asp-action="Index"><i class="bi bi-alarm"></i>Reminders</a>
+    <div class="side-heading">Veterinary care</div>
+    <a class="side-link @Active("Owner", "Appointments", "Vets")" asp-area="Owner" asp-controller="Appointments" asp-action="Vets"><i class="bi bi-search-heart"></i>Find a vet</a>
+    <a class="side-link @(Active("Owner", "Appointments") == "active" && action != "Vets" ? "active" : "")" asp-area="Owner" asp-controller="Appointments" asp-action="Index"><i class="bi bi-calendar-check"></i>Appointments</a>
+    <div class="side-heading">Learn</div>
+    <a class="side-link @Active("Owner", "Guide")" asp-area="Owner" asp-controller="Guide" asp-action="Index"><i class="bi bi-lightbulb"></i>Pet guide</a>
+    <a class="side-link @Active("Owner", "Guide", "Quiz")" asp-area="Owner" asp-controller="Guide" asp-action="Quiz"><i class="bi bi-patch-question"></i>Which pet fits me?</a>
+    <div class="side-heading">Help</div>
+    <a class="side-link @Active("", "Support")" asp-area="" asp-controller="Support" asp-action="Index"><i class="bi bi-life-preserver"></i>Support</a>
+    <a class="side-link @Active("", "Account")" asp-area="" asp-controller="Account" asp-action="Profile"><i class="bi bi-gear"></i>Account</a>
+}

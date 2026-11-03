@@ -1,0 +1,55 @@
+@model PagedResult<CareArticle>
+@{
+    ViewData["Title"] = "Pet guide";
+    PetSpecies? species = ViewBag.Species; string? category = ViewBag.Category; string? q = ViewBag.Q;
+    var guides = ViewBag.Guides as PetTypeGuide[] ?? PetGuideData.Guides;
+    var mine = ViewBag.MySpecies as List<PetSpecies> ?? new List<PetSpecies>();
+}
+<div class="page-head"><div><h1>Pet guide</h1><p>Care tips, diet and lifestyle needs by pet type.</p></div><a class="btn btn-soft" asp-action="Quiz"><i class="bi bi-patch-question me-1"></i>Which pet fits me?</a></div>
+
+<ul class="nav nav-pills mb-3 gap-1">
+    <li class="nav-item"><a class="nav-link @(species == null ? "active" : "")" asp-action="Index">All pets</a></li>
+    @foreach (var s in Enum.GetValues<PetSpecies>()) { <li class="nav-item"><a class="nav-link @(species == s ? "active" : "")" asp-action="Index" asp-route-species="@s">@s.Pretty()s @if (mine.Contains(s)) { <i class="bi bi-heart-fill ms-1 small" title="You have this pet"></i> }</a></li> }
+</ul>
+
+<div class="row g-3 mb-4">
+@foreach (var g in guides)
+{
+    <div class="col-lg-6">
+        <div class="pc-card pc-card-body h-100">
+            <div class="d-flex gap-3 align-items-center mb-2"><span class="stat-icon tone-sage"><i class="bi @g.Icon"></i></span><div><h2 class="h5 mb-0">@g.Title</h2><div class="text-muted small">@g.Summary</div></div></div>
+            <div class="accordion accordion-flush mt-2" id="acc-@g.Species">
+                @foreach (var (title, items, idx) in new[] { ("Care tips", g.CareTips, 1), ("Diet", g.DietTips, 2), ("Lifestyle needs", g.LifestyleNeeds, 3) })
+                {
+                    <div class="accordion-item bg-transparent">
+                        <h3 class="accordion-header"><button class="accordion-button @(idx == 1 ? "" : "collapsed") bg-transparent shadow-none fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#c-@g.Species-@idx" aria-expanded="@(idx == 1 ? "true" : "false")">@title</button></h3>
+                        <div id="c-@g.Species-@idx" class="accordion-collapse collapse @(idx == 1 ? "show" : "")"><div class="accordion-body pt-0"><ul class="mb-0">@foreach (var i in items) { <li>@i</li> }</ul></div></div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+</div>
+
+<h2 class="h4 mb-3">Articles</h2>
+<form method="get" class="pc-card filter-bar">
+    <input type="hidden" name="species" value="@species" />
+    <div class="flex-grow-1"><label class="form-label" for="q">Search</label><input id="q" name="q" value="@q" class="form-control" placeholder="Vaccines, feeding, grooming" /></div>
+    <div><label class="form-label" for="category">Topic</label><select id="category" name="category" class="form-select"><option value="">All topics</option>@foreach (var c in ArticleCategories.All) { <option value="@c" selected="@(c == category)">@c</option> }</select></div>
+    <button class="btn btn-primary" type="submit">Search</button>
+</form>
+@if (Model.Items.Count == 0)
+{
+    <div class="pc-card"><partial name="_EmptyState" model='new EmptyStateModel("bi-search", "No articles found", "Try another word or topic.")' /></div>
+}
+else
+{
+    <div class="row g-3">
+    @foreach (var a in Model.Items)
+    {
+        <div class="col-md-6 col-xl-4"><a class="pc-card tip-card cat-@a.Category" asp-area="" asp-controller="Articles" asp-action="Details" asp-route-slug="@a.Slug"><div class="tip-top"></div><div class="tip-body"><span class="badge-soft badge-soft-neutral align-self-start">@a.Category</span><h3>@a.Title</h3><p>@a.Summary</p></div></a></div>
+    }
+    </div>
+    <partial name="_Pager" model="new PagerModel(Model.Page, Model.TotalPages)" />
+}

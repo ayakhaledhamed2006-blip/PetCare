@@ -1,0 +1,9 @@
+@model PetCare.ViewComponents.AnnouncementBanner
+@if (!string.IsNullOrWhiteSpace(Model.Maintenance))
+{
+    <div class="announce maintenance" role="status"><i class="bi bi-exclamation-triangle-fill"></i><div>@Model.Maintenance</div></div>
+}
+@foreach (var a in Model.Items)
+{
+    <div class="announce" role="status"><i class="bi bi-megaphone-fill"></i><div><strong>@a.Title</strong> @a.Body</div></div>
+}

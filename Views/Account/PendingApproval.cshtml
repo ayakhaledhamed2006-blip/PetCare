@@ -1,0 +1,31 @@
+@model VeterinarianProfile
+@{ ViewData["Title"] = "Application status"; Layout = "_PublicLayout"; }
+<div class="container py-4" style="max-width:780px">
+    <div class="pc-card pc-card-body text-center mb-4">
+        @if (Model.ApprovalStatus == ApprovalStatus.Rejected)
+        {
+            <div class="empty-icon mx-auto mb-3 tone-coral" style="width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:2rem"><i class="bi bi-x-circle"></i></div>
+            <h1 class="h3">Your application was not approved</h1>
+            <p class="text-muted">Reason from the administrator: <strong class="text-body">@Model.RejectionReason</strong></p>
+            <p class="mb-0">You can upload corrected documents below and apply again.</p>
+        }
+        else
+        {
+            <div class="empty-icon mx-auto mb-3 tone-amber" style="width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:2rem"><i class="bi bi-hourglass-split"></i></div>
+            <h1 class="h3">Your account is under review</h1>
+            <p class="text-muted mb-1">Submitted @Model.SubmittedAtUtc.ToLocalString("dd MMM yyyy, HH:mm"). You will get a notification as soon as an administrator decides.</p>
+            <p class="mb-0"><partial name="_StatusBadge" model="Model.ApprovalStatus.ToString()" /></p>
+        }
+    </div>
+
+    @if (Model.ApprovalStatus == ApprovalStatus.Rejected)
+    {
+        <form asp-action="Resubmit" method="post" enctype="multipart/form-data" class="pc-card pc-card-body">
+            <h2 class="h5 mb-3">Upload documents again</h2>
+            <div class="mb-3"><label class="form-label" for="CvFile">CV</label><input id="CvFile" name="CvFile" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp" required /></div>
+            <div class="mb-3"><label class="form-label" for="CertificateFile">Veterinary certificate</label><input id="CertificateFile" name="CertificateFile" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp" required /></div>
+            <div class="mb-3"><label class="form-label" for="IdCardFile">ID card</label><input id="IdCardFile" name="IdCardFile" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp" required /></div>
+            <button class="btn btn-primary" type="submit" data-busy>Resubmit application</button>
+        </form>
+    }
+</div>

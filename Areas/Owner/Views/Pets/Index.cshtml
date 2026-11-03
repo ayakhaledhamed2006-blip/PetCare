@@ -1,0 +1,26 @@
+@model List<Pet>
+@{ ViewData["Title"] = "My pets"; string? search = ViewBag.Search; PetSpecies? species = ViewBag.Species; string? sort = ViewBag.Sort; }
+<div class="page-head"><div><h1>My pets</h1><p>@Model.Count pet@(Model.Count == 1 ? "" : "s") in your account.</p></div><a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Add a pet</a></div>
+
+<form method="get" class="pc-card filter-bar">
+    <div class="flex-grow-1"><label class="form-label" for="search">Search</label><input id="search" name="search" value="@search" class="form-control" placeholder="Name or breed" /></div>
+    <div><label class="form-label" for="species">Type</label><select id="species" name="species" class="form-select"><option value="">All</option>@foreach (var s in Enum.GetValues<PetSpecies>()) { <option value="@s" selected="@(species == s)">@s.Pretty()</option> }</select></div>
+    <div><label class="form-label" for="sort">Sort by</label><select id="sort" name="sort" class="form-select">
+        <option value="name" selected="@(string.IsNullOrEmpty(sort) || sort == "name")">Name</option><option value="youngest" selected="@(sort == "youngest")">Youngest first</option><option value="oldest" selected="@(sort == "oldest")">Oldest first</option><option value="newest" selected="@(sort == "newest")">Recently added</option></select></div>
+    <button class="btn btn-primary" type="submit">Apply</button>
+    @if (!string.IsNullOrEmpty(search) || species.HasValue) { <a class="btn btn-soft" asp-action="Index">Clear</a> }
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="pc-card">
+    @if (!string.IsNullOrEmpty(search) || species.HasValue)
+    { <partial name="_EmptyState" model='new EmptyStateModel("bi-search", "No pets match", "Try a different name or clear the filters.")' /> }
+    else
+    { <partial name="_EmptyState" model='new EmptyStateModel("bi-balloon-heart", "You have not added any pets yet", "Add a pet to track health records and set reminders.", "/Owner/Pets/Create", "Add your first pet")' /> }
+    </div>
+}
+else
+{
+    <div class="row g-3">@foreach (var p in Model) { <div class="col-sm-6 col-lg-4 col-xxl-3"><partial name="_PetCard" model="p" /></div> }</div>
+}

@@ -1,0 +1,25 @@
+@model SettingsViewModel
+@{ ViewData["Title"] = "Settings"; }
+<div class="page-head"><div><h1>System settings</h1><p>Change how reminders, appointments, uploads and registration behave.</p></div></div>
+<form asp-action="Index" method="post" class="pc-card pc-card-body" style="max-width:820px" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    @for (int i = 0; i < Model.Items.Count; i++)
+    {
+        var item = Model.Items[i];
+        <div class="mb-3">
+            <input type="hidden" name="Items[@i].Key" value="@item.Key" />
+            <label class="form-label" for="item-@i">@item.Key</label>
+            @if (item.Key == SettingKeys.AllowVetRegistration)
+            {
+                <select id="item-@i" name="Items[@i].Value" class="form-select"><option value="true" selected="@(item.Value == "true")">Yes, accept applications</option><option value="false" selected="@(item.Value == "false")">No, applications are closed</option></select>
+            }
+            else if (item.Key == SettingKeys.ReminderLeadMinutes)
+            {
+                <select id="item-@i" name="Items[@i].Value" class="form-select">@foreach (var m in ReminderMath.AllowedLeadMinutes) { <option value="@m" selected="@(item.Value == m.ToString())">@m minutes</option> }</select>
+            }
+            else { <input id="item-@i" name="Items[@i].Value" class="form-control" value="@item.Value" /> }
+            <div class="form-text">@SettingKeys.Descriptions[item.Key]</div>
+        </div>
+    }
+    <button class="btn btn-primary" type="submit" data-busy>Save settings</button>
+</form>

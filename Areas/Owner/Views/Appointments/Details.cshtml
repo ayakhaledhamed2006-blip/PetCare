@@ -1,0 +1,48 @@
+@model Appointment
+@{ ViewData["Title"] = "Appointment"; var a = Model; bool open = a.Status is AppointmentStatus.Requested or AppointmentStatus.Approved or AppointmentStatus.RescheduleProposed; }
+<div class="page-head">
+    <div><a asp-action="Index" class="btn btn-link px-0"><i class="bi bi-arrow-left me-1"></i>Appointments</a><h1>@a.Pet.Name with Dr. @a.VeterinarianProfile.User.FullName</h1><p>@a.ScheduledStartUtc.ToLocalString("dddd dd MMM yyyy, HH:mm") · @a.DurationMinutes minutes</p></div>
+    <partial name="_StatusBadge" model="a.Status.ToString()" />
+</div>
+
+@if (a.Status == AppointmentStatus.RescheduleProposed && a.ProposedStartUtc.HasValue)
+{
+    <div class="alert alert-info d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div><strong>The veterinarian proposed a new time:</strong> @a.ProposedStartUtc.ToLocalString("dddd dd MMM, HH:mm")</div>
+        <div class="d-flex gap-2">
+            <form asp-action="Respond" asp-route-id="@a.Id" method="post"><input type="hidden" name="accept" value="true" /><button class="btn btn-primary btn-sm" type="submit">Accept</button></form>
+            <form asp-action="Respond" asp-route-id="@a.Id" method="post" data-confirm="Declining cancels this appointment. Continue?" data-confirm-button="Decline"><input type="hidden" name="accept" value="false" /><button class="btn btn-outline-danger btn-sm" type="submit">Decline</button></form>
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="pc-card pc-card-body">
+            <dl class="kv">
+                <dt>Pet</dt><dd><a asp-controller="Pets" asp-action="Details" asp-route-id="@a.PetId">@a.Pet.Name</a></dd>
+                <dt>Veterinarian</dt><dd>Dr. @a.VeterinarianProfile.User.FullName · @a.VeterinarianProfile.Specialization @if (a.VeterinarianProfile.IsVerified) { <span class="badge-soft badge-soft-success ms-1"><i class="bi bi-patch-check-fill"></i>Verified</span> }</dd>
+                <dt>Reason</dt><dd>@a.Reason</dd>
+                @if (!string.IsNullOrWhiteSpace(a.VetNotes)) { <dt>Veterinarian notes</dt><dd>@a.VetNotes</dd> }
+                <dt>Requested</dt><dd>@a.CreatedAtUtc.ToLocalString()</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="pc-card pc-card-body">
+            <h2 class="h5">Actions</h2>
+            @if (a.Status is AppointmentStatus.Approved or AppointmentStatus.Completed)
+            {
+                <a class="btn btn-primary w-100 mb-2" asp-area="" asp-controller="Chat" asp-action="Index" asp-route-id="@a.Id"><i class="bi bi-chat-dots me-1"></i>Open chat with the vet</a>
+            }
+            else if (a.Status == AppointmentStatus.Requested) { <p class="text-muted">Waiting for the veterinarian to respond. Chat opens once it is approved.</p> }
+            @if (open)
+            {
+                <form asp-action="Cancel" asp-route-id="@a.Id" method="post" data-confirm="Cancel this appointment? The veterinarian will be notified." data-confirm-button="Cancel appointment">
+                    <button class="btn btn-outline-danger w-100" type="submit">Cancel appointment</button>
+                </form>
+            }
+            @if (!open && a.Status is not (AppointmentStatus.Approved or AppointmentStatus.Completed)) { <p class="text-muted mb-0">No further actions are available.</p> }
+        </div>
+    </div>
+</div>

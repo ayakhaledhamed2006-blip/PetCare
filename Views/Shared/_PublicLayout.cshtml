@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <form id="af-form" class="d-none">@Html.AntiForgeryToken()</form>
+    <header class="site-nav">
+        <nav class="container d-flex align-items-center justify-content-between py-2" aria-label="Main">
+            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index"><img src="~/images/logo.svg" alt="" />PetCare</a>
+            <button class="navbar-toggler d-lg-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#siteMenu" aria-controls="siteMenu" aria-expanded="false" aria-label="Toggle menu"><i class="bi bi-list fs-2"></i></button>
+            <div class="collapse d-lg-flex align-items-lg-center gap-lg-3 flex-grow-1 justify-content-lg-end" id="siteMenu">
+                <ul class="navbar-nav flex-lg-row gap-lg-1 me-lg-3 mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="features">Features</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="how">How it works</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="vets">For vets</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Articles" asp-action="Index">Care tips</a></li>
+                </ul>
+                <div class="d-flex gap-2 pb-3 pb-lg-0">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        var dash = User.IsInRole(AppRoles.Admin) ? "Admin" : User.IsInRole(AppRoles.Veterinarian) ? "Vet" : "Owner";
+                        <a class="btn btn-primary" asp-area="@dash" asp-controller="Dashboard" asp-action="Index">Go to dashboard</a>
+                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-soft" type="submit">Sign out</button></form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-soft" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a>
+                        <a class="btn btn-primary" asp-area="" asp-controller="Account" asp-action="Register">Create account</a>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main id="main">
+        @if (ViewData["FullBleed"] == null)
+        {
+            <div class="container pt-4"><partial name="_Flash" /></div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <a class="brand mb-3" asp-area="" asp-controller="Home" asp-action="Index"><img src="~/images/logo.svg" alt="" />PetCare</a>
+                    <p class="mt-3 mb-0" style="max-width:34ch">One place for your pet's health records, reminders and a vet who can help.</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h5>Explore</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li><a asp-area="" asp-controller="Articles" asp-action="Index">Care tips</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="features">Features</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="how">How it works</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h5>Account</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li><a asp-area="" asp-controller="Account" asp-action="Login">Sign in</a></li>
+                        <li><a asp-area="" asp-controller="Account" asp-action="RegisterOwner">Pet owner sign up</a></li>
+                        <li><a asp-area="" asp-controller="Account" asp-action="RegisterVet">Veterinarian sign up</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h5>Project</h5>
+                    <p class="mb-0">Software Engineering project<br />Faculty of Computers and Information, Luxor University</p>
+                </div>
+            </div>
+            <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2"><span>© @DateTime.Now.Year PetCare</span><span>PetCare supports your vet; it does not replace one.</span></div>
+        </div>
+    </footer>
+    <partial name="_CoreScripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

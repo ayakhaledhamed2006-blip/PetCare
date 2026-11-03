@@ -1,0 +1,26 @@
+@model VetDashboardViewModel
+@{ ViewData["Title"] = "Overview"; }
+<div class="page-head">
+    <div><h1>Good day, Dr. @Model.Name.Split(' ').Last()</h1><p>@if (Model.IsVerified) { <span class="badge-soft badge-soft-success"><i class="bi bi-patch-check-fill"></i>Verified profile</span> } else { <span class="badge-soft badge-soft-warning">Profile not yet verified by an administrator</span> }</p></div>
+    <div class="d-flex gap-2 flex-wrap"><a class="btn btn-primary" asp-controller="Appointments" asp-action="Index" asp-route-status="Requested"><i class="bi bi-inbox me-1"></i>Review requests</a><a class="btn btn-soft" asp-controller="Profile" asp-action="Index"><i class="bi bi-clock me-1"></i>My working hours</a></div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><a class="pc-card stat" asp-controller="Appointments" asp-action="Index" asp-route-status="Requested"><span class="stat-icon tone-coral"><i class="bi bi-inbox"></i></span><div><div class="stat-value">@Model.PendingRequests</div><div class="stat-label">New requests</div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="pc-card stat" asp-controller="Appointments" asp-action="Index" asp-route-status="Approved"><span class="stat-icon tone-teal"><i class="bi bi-calendar-day"></i></span><div><div class="stat-value">@Model.TodayCount</div><div class="stat-label">Today</div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="pc-card stat" asp-controller="Patients" asp-action="Index"><span class="stat-icon tone-sage"><i class="bi bi-clipboard2-pulse"></i></span><div><div class="stat-value">@Model.PatientCount</div><div class="stat-label">Patients</div></div></a></div>
+    <div class="col-6 col-xl-3"><div class="pc-card stat"><span class="stat-icon tone-amber"><i class="bi bi-chat-dots"></i></span><div><div class="stat-value">@Model.UnreadMessages</div><div class="stat-label">Unread messages</div></div></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="pc-card"><div class="pc-card-head"><h2>Requests waiting for you</h2></div>
+        @if (Model.Requests.Count == 0) { <partial name="_EmptyState" model='new EmptyStateModel("bi-inbox", "No pending requests", "New consultation requests from pet owners will appear here.")' /> }
+        else { <ul class="flat-list">@foreach (var a in Model.Requests) { <li class="d-flex justify-content-between gap-3 align-items-center"><div><a class="fw-bold" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">@a.Pet.Name · @a.Owner.FullName</a><div class="small text-muted">@a.ScheduledStartUtc.ToLocalString("ddd dd MMM, HH:mm") · @a.Reason</div></div><a class="btn btn-sm btn-soft" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">Review</a></li> }</ul> }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="pc-card"><div class="pc-card-head"><h2>Upcoming consultations</h2></div>
+        @if (Model.Upcoming.Count == 0) { <partial name="_EmptyState" model='new EmptyStateModel("bi-calendar-check", "Nothing scheduled", "Approved appointments show up here.")' /> }
+        else { <ul class="flat-list">@foreach (var a in Model.Upcoming) { <li class="d-flex justify-content-between gap-3 align-items-center"><div><a class="fw-bold" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">@a.Pet.Name · @a.Owner.FullName</a><div class="small text-muted">@a.ScheduledStartUtc.ToLocalString("ddd dd MMM, HH:mm")</div></div><a class="btn btn-sm btn-soft" asp-area="" asp-controller="Chat" asp-action="Index" asp-route-id="@a.Id"><i class="bi bi-chat-dots"></i><span class="visually-hidden">Open chat</span></a></li> }</ul> }
+        </div>
+    </div>
+</div>

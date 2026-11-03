@@ -1,0 +1,20 @@
+@model Complaint
+@{ ViewData["Title"] = Model.Subject; }
+<div class="page-head"><div><a asp-action="Index" class="btn btn-link px-0"><i class="bi bi-arrow-left me-1"></i>Support</a><h1>@Model.Subject</h1><p>Filed @Model.CreatedAtUtc.ToLocalString()</p></div><partial name="_StatusBadge" model="Model.Status.ToString()" /></div>
+<div class="pc-card pc-card-body mb-3" style="max-width:820px">
+    <dl class="kv">
+        @if (Model.AgainstUser != null) { <dt>About</dt><dd>@Model.AgainstUser.FullName</dd> }
+        <dt>Your message</dt><dd>@Model.Description</dd>
+    </dl>
+</div>
+@if (!string.IsNullOrWhiteSpace(Model.AdminResponse) || !string.IsNullOrWhiteSpace(Model.ActionTaken))
+{
+    <div class="pc-card pc-card-body border-success" style="max-width:820px">
+        <h2 class="h5">Response from the administrator</h2>
+        <dl class="kv mb-0">
+            @if (!string.IsNullOrWhiteSpace(Model.AdminResponse)) { <dt>Response</dt><dd>@Model.AdminResponse</dd> }
+            @if (!string.IsNullOrWhiteSpace(Model.ActionTaken)) { <dt>Action taken</dt><dd>@Model.ActionTaken</dd> }
+        </dl>
+    </div>
+}
+else { <div class="alert alert-info" style="max-width:820px">Your complaint is waiting for review. You will get a notification when it changes.</div> }

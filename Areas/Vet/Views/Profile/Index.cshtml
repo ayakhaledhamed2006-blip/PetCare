@@ -1,0 +1,33 @@
+@model VeterinarianProfile
+@{ ViewData["Title"] = "My profile"; var days = Enum.GetValues<DayOfWeek>(); }
+<div class="page-head"><div><h1>My profile</h1><p>This is what pet owners see when they look for a veterinarian.</p></div><a class="btn btn-soft" asp-action="Edit"><i class="bi bi-pencil me-1"></i>Edit profile</a></div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="pc-card pc-card-body">
+            <div class="d-flex gap-3 align-items-center mb-3"><span class="avatar" style="width:60px;height:60px;font-size:1.2rem">@UiHelpers.Initials(Model.User.FullName)</span>
+            <div><h2 class="h4 mb-0">Dr. @Model.User.FullName</h2><div class="text-muted">@Model.Specialization</div></div></div>
+            <div class="d-flex gap-2 flex-wrap mb-3">@if (Model.IsVerified) { <span class="badge-soft badge-soft-success"><i class="bi bi-patch-check-fill"></i>Verified</span> } else { <span class="badge-soft badge-soft-warning">Not verified yet</span> }<span class="badge-soft badge-soft-neutral">@Model.YearsExperience yr experience</span></div>
+            <dl class="kv"><dt>Clinic</dt><dd>@(Model.ClinicName ?? "Not set")</dd><dt>About</dt><dd>@(string.IsNullOrWhiteSpace(Model.Bio) ? "Not set" : Model.Bio)</dd><dt>Email</dt><dd>@Model.User.Email</dd><dt>Phone</dt><dd>@Model.User.PhoneNumber</dd></dl>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="pc-card">
+            <div class="pc-card-head"><h2>Weekly working hours</h2></div>
+            @if (Model.Availabilities.Count == 0) { <div class="pc-card-body text-muted">No hours set. Owners can request any time and you confirm each one. Add hours to limit bookings to when you work.</div> }
+            else
+            {
+                <ul class="flat-list">@foreach (var a in Model.Availabilities.OrderBy(a => a.DayOfWeek).ThenBy(a => a.StartTime)) {
+                    <li class="d-flex justify-content-between align-items-center"><span><strong>@a.DayOfWeek</strong> <span class="text-muted ms-2">@a.StartTime.ToString(@"hh\:mm") to @a.EndTime.ToString(@"hh\:mm")</span></span>
+                    <form asp-action="RemoveHours" asp-route-id="@a.Id" method="post" data-confirm="Remove these working hours?" data-confirm-button="Remove"><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i><span class="visually-hidden">Remove</span></button></form></li> }</ul>
+            }
+            <form asp-action="AddHours" method="post" class="pc-card-body border-top">
+                <div class="row g-2 align-items-end">
+                    <div class="col-sm-4"><label class="form-label" for="Day">Day</label><select id="Day" name="Day" class="form-select">@foreach (var d in days) { <option value="@d">@d</option> }</select></div>
+                    <div class="col-6 col-sm-3"><label class="form-label" for="Start">From</label><input id="Start" name="Start" type="time" class="form-control" value="09:00" required /></div>
+                    <div class="col-6 col-sm-3"><label class="form-label" for="End">To</label><input id="End" name="End" type="time" class="form-control" value="17:00" required /></div>
+                    <div class="col-sm-2"><button class="btn btn-primary w-100" type="submit">Add</button></div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

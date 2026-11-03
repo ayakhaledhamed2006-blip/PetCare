@@ -1,0 +1,38 @@
+@* Model: List<MedicalRecord>. ViewData["Mode"] = "Owner" or "Vet" decides which area the links point to. *@
+@model List<MedicalRecord>
+@{ var mode = ViewData["Mode"] as string ?? "Owner"; var controller = mode == "Vet" ? "Records" : "MedicalRecords"; }
+@if (Model.Count == 0)
+{
+    <partial name="_EmptyState" model='new EmptyStateModel("bi-journal-medical", "No medical records yet", "Vaccinations, treatments and checkups will appear here as a timeline.")' />
+}
+else
+{
+    <ol class="timeline">
+        @foreach (var r in Model)
+        {
+            <li>
+                <span class="timeline-dot"><i class="bi @UiHelpers.CategoryIcon(r.Type.ToString())"></i></span>
+                <div class="timeline-card">
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <div>
+                            <h3><a asp-area="@mode" asp-controller="@controller" asp-action="Details" asp-route-id="@r.Id" class="text-decoration-none text-body">@r.Title</a></h3>
+                            <div class="small text-muted">@r.Type.Pretty() · @r.RecordDate.ToString("dd MMM yyyy") · by @(r.CreatedBy?.FullName ?? "unknown")</div>
+                        </div>
+                        @if (r.NextDueDate.HasValue) { <span class="badge-soft badge-soft-warning align-self-start"><i class="bi bi-calendar-event"></i>Next due @r.NextDueDate.Value.ToString("dd MMM yyyy")</span> }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(r.Diagnosis)) { <p class="mb-1 mt-2"><strong>Diagnosis:</strong> @r.Diagnosis</p> }
+                    @if (!string.IsNullOrWhiteSpace(r.Treatment)) { <p class="mb-1"><strong>Treatment:</strong> @r.Treatment</p> }
+                    @if (r.Attachments.Count > 0)
+                    {
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            @foreach (var a in r.Attachments)
+                            {
+                                <a class="file-chip" target="_blank" rel="noopener" asp-area="" asp-controller="Files" asp-action="Attachment" asp-route-id="@a.Id"><i class="bi @(a.ContentType == "application/pdf" ? "bi-file-earmark-pdf" : "bi-image")"></i>@a.OriginalName</a>
+                            }
+                        </div>
+                    }
+                </div>
+            </li>
+        }
+    </ol>
+}

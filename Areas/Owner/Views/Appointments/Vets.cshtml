@@ -1,0 +1,42 @@
+@model List<VeterinarianProfile>
+@{ ViewData["Title"] = "Find a vet"; string? search = ViewBag.Search; }
+<div class="page-head"><div><h1>Find a veterinarian</h1><p>Every veterinarian here was reviewed by a PetCare administrator.</p></div></div>
+<form method="get" class="pc-card filter-bar">
+    <div class="flex-grow-1"><label class="form-label" for="search">Search</label><input id="search" name="search" value="@search" class="form-control" placeholder="Name, specialization or clinic" /></div>
+    <button class="btn btn-primary" type="submit">Search</button>
+    @if (!string.IsNullOrEmpty(search)) { <a class="btn btn-soft" asp-action="Vets">Clear</a> }
+</form>
+@if (Model.Count == 0)
+{
+    <div class="pc-card"><partial name="_EmptyState" model='new EmptyStateModel("bi-search-heart", "No veterinarians available", "No veterinarians match right now. Check back soon or clear the search.")' /></div>
+}
+else
+{
+    <div class="row g-3">
+    @foreach (var v in Model)
+    {
+        <div class="col-md-6 col-xl-4">
+            <div class="pc-card pc-card-body h-100 d-flex flex-column">
+                <div class="d-flex gap-3 align-items-center mb-3">
+                    <span class="avatar" style="width:54px;height:54px;font-size:1.1rem">@UiHelpers.Initials(v.User.FullName)</span>
+                    <div>
+                        <h2 class="h5 mb-0">Dr. @v.User.FullName</h2>
+                        <div class="text-muted small">@v.Specialization</div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    @if (v.IsVerified) { <span class="badge-soft badge-soft-success"><i class="bi bi-patch-check-fill"></i>Verified</span> }
+                    <span class="badge-soft badge-soft-neutral">@v.YearsExperience yr experience</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(v.ClinicName)) { <div class="small"><i class="bi bi-hospital me-1 text-muted"></i>@v.ClinicName</div> }
+                @if (!string.IsNullOrWhiteSpace(v.Bio)) { <p class="small text-muted mt-2">@(v.Bio.Length > 140 ? v.Bio[..140] + "…" : v.Bio)</p> }
+                <div class="small mt-2"><i class="bi bi-clock me-1 text-muted"></i>
+                @if (v.Availabilities.Count == 0) { <span>Flexible hours, the vet confirms each request</span> }
+                else { <span>@string.Join(", ", v.Availabilities.OrderBy(a => a.DayOfWeek).GroupBy(a => a.DayOfWeek).Select(g => g.Key.ToString()[..3]))</span> }
+                </div>
+                <div class="mt-auto pt-3"><a class="btn btn-primary w-100" asp-action="Book" asp-route-vetId="@v.Id">Book a consultation</a></div>
+            </div>
+        </div>
+    }
+    </div>
+}

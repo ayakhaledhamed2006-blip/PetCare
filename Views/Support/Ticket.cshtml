@@ -1,0 +1,25 @@
+@model SupportTicket
+@{ ViewData["Title"] = Model.Subject; }
+<div class="page-head"><div><a asp-action="Index" class="btn btn-link px-0"><i class="bi bi-arrow-left me-1"></i>Support</a><h1>@Model.Subject</h1><p>Opened @Model.CreatedAtUtc.ToLocalString()</p></div><partial name="_StatusBadge" model="Model.Status.ToString()" /></div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="pc-card pc-card-body mb-3"><div class="small text-muted mb-1">Your message</div><div style="white-space:pre-line">@Model.Description</div></div>
+        @foreach (var r in Model.Replies.OrderBy(r => r.CreatedAtUtc))
+        {
+            <div class="pc-card pc-card-body mb-3 @(r.IsStaff ? "border-success" : "")">
+                <div class="small text-muted mb-1">@(r.IsStaff ? "PetCare support" : "You") · @r.CreatedAtUtc.ToLocalString()</div>
+                <div style="white-space:pre-line">@r.Message</div>
+            </div>
+        }
+        @if (Model.Status != TicketStatus.Closed)
+        {
+            <form asp-action="Reply" method="post" class="pc-card pc-card-body" novalidate>
+                <input type="hidden" name="TicketId" value="@Model.Id" />
+                <label class="form-label" for="Message">Reply</label>
+                <textarea id="Message" name="Message" class="form-control mb-3" rows="4" required maxlength="3000"></textarea>
+                <button class="btn btn-primary" type="submit" data-busy>Send reply</button>
+            </form>
+        }
+        else { <div class="alert alert-info">This ticket is closed. Open a new ticket if you still need help.</div> }
+    </div>
+</div>

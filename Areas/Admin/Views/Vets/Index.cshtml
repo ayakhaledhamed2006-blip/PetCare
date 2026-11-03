@@ -1,0 +1,18 @@
+@model PagedResult<VeterinarianProfile>
+@{ ViewData["Title"] = "Veterinarians"; ApprovalStatus? status = ViewBag.Status; string? search = ViewBag.Search; }
+<div class="page-head"><div><h1>Veterinarians</h1><p>Review applications, verify credentials and supervise profiles.</p></div></div>
+<form method="get" class="pc-card filter-bar">
+    <div class="flex-grow-1"><label class="form-label" for="search">Search</label><input id="search" name="search" value="@search" class="form-control" placeholder="Name, email or specialization" /></div>
+    <div><label class="form-label" for="status">Status</label><select id="status" name="status" class="form-select"><option value="">All</option>@foreach (var s in Enum.GetValues<ApprovalStatus>()) { <option value="@s" selected="@(status == s)">@s.Pretty()</option> }</select></div>
+    <button class="btn btn-primary" type="submit">Filter</button>
+</form>
+<div class="pc-card">
+@if (Model.Items.Count == 0) { <partial name="_EmptyState" model='new EmptyStateModel("bi-person-vcard", "No applications found", "There are no veterinarians for this filter.")' /> }
+else
+{
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Veterinarian</th><th>Specialization</th><th>Applied</th><th>Status</th><th>Verified</th><th></th></tr></thead><tbody>
+    @foreach (var v in Model.Items) { <tr><td><strong>@v.User.FullName</strong><div class="small text-muted">@v.User.Email</div></td><td>@v.Specialization</td><td>@v.SubmittedAtUtc.ToLocalString("dd MMM yyyy")</td><td><partial name="_StatusBadge" model="v.ApprovalStatus.ToString()" /></td><td>@if (v.IsVerified) { <i class="bi bi-patch-check-fill text-success" title="Verified"></i><span class="visually-hidden">Verified</span> } else { <span class="text-muted">No</span> }</td><td class="text-end"><a class="btn btn-sm btn-soft" asp-action="Details" asp-route-id="@v.Id">Review</a></td></tr> }
+    </tbody></table></div>
+}
+</div>
+<partial name="_Pager" model="new PagerModel(Model.Page, Model.TotalPages)" />

@@ -1,0 +1,24 @@
+@model List<Announcement>
+@{ ViewData["Title"] = "Announcements"; var form = ViewBag.Form as AnnouncementFormViewModel ?? new AnnouncementFormViewModel(); }
+<div class="page-head"><div><h1>Announcements</h1><p>Send a notice to users and veterinarians. It appears as a banner and in each person's notifications.</p></div></div>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <form asp-action="Create" method="post" class="pc-card pc-card-body" novalidate>
+            <h2 class="h5 mb-3">New announcement</h2>
+            <div asp-validation-summary="All" class="alert alert-danger"></div>
+            <div class="mb-3"><label class="form-label" for="Title">Title</label><input id="Title" name="Title" class="form-control" value="@form.Title" maxlength="150" required /></div>
+            <div class="mb-3"><label class="form-label" for="Body">Message</label><textarea id="Body" name="Body" class="form-control" rows="4" maxlength="2000" required>@form.Body</textarea></div>
+            <div class="mb-3"><label class="form-label" for="Audience">Send to</label><select id="Audience" name="Audience" class="form-select"><option value="All" selected="@(form.Audience == AnnouncementAudience.All)">Everyone</option><option value="Owners" selected="@(form.Audience == AnnouncementAudience.Owners)">Pet owners</option><option value="Vets" selected="@(form.Audience == AnnouncementAudience.Vets)">Veterinarians</option></select></div>
+            <div class="mb-4"><label class="form-label" for="ExpiresLocal">Show banner until (optional)</label><input id="ExpiresLocal" name="ExpiresLocal" type="datetime-local" class="form-control" /></div>
+            <button class="btn btn-primary w-100" type="submit" data-busy>Send announcement</button>
+        </form>
+    </div>
+    <div class="col-lg-7">
+        <div class="pc-card"><div class="pc-card-head"><h2>Sent announcements</h2></div>
+        @if (Model.Count == 0) { <partial name="_EmptyState" model='new EmptyStateModel("bi-megaphone", "Nothing sent yet", "Announcements you send will be listed here.")' /> }
+        else { <ul class="flat-list">@foreach (var a in Model) {
+            <li class="d-flex justify-content-between gap-3"><div><strong>@a.Title</strong> <span class="badge-soft badge-soft-neutral ms-1">@a.Audience.Pretty()</span><div class="text-muted">@a.Body</div><div class="small text-muted">@a.CreatedAtUtc.ToLocalString() @(a.ExpiresAtUtc.HasValue ? " · banner until " + a.ExpiresAtUtc.ToLocalString() : "")</div></div>
+            <form asp-action="Delete" asp-route-id="@a.Id" method="post" data-confirm="Remove this banner? Notifications already sent stay in people's inboxes." data-confirm-button="Remove"><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i><span class="visually-hidden">Remove</span></button></form></li> }</ul> }
+        </div>
+    </div>
+</div>

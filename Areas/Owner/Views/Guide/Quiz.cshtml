@@ -1,0 +1,45 @@
+@model QuizViewModel
+@{
+    ViewData["Title"] = "Which pet fits me?";
+    string Opt(string name, string value, string label, string? hint, string? current) =>
+        $"<div class=\"choice\"><input type=\"radio\" id=\"{name}-{value}\" name=\"Answers.{name}\" value=\"{value}\" {(current == value ? "checked" : "")} /><label for=\"{name}-{value}\">{label}{(hint != null ? $"<small>{hint}</small>" : "")}</label></div>";
+    var a = Model.Answers;
+}
+<div class="page-head"><div><h1>Which pet fits my lifestyle?</h1><p>Seven quick questions. The score is a simple, explained checklist, not a verdict.</p></div></div>
+
+@if (Model.Results != null)
+{
+    <div class="row g-3 mb-4">
+    @foreach (var (r, i) in Model.Results.Select((r, i) => (r, i)))
+    {
+        <div class="col-md-6">
+            <div class="pc-card pc-card-body h-100 @(i == 0 ? "border-success" : "")">
+                <div class="d-flex gap-3 align-items-center mb-3">
+                    <div class="score-ring" style="--p:@r.Score" data-label="@r.Score%"></div>
+                    <div><h2 class="h4 mb-0">@r.Species.Pretty()</h2>@if (i == 0) { <span class="badge-soft badge-soft-success">Best match</span> }</div>
+                </div>
+                <h3 class="h6">Why it could work</h3><ul>@foreach (var x in r.Reasons) { <li>@x</li> }</ul>
+                @if (r.Cautions.Count > 0) { <h3 class="h6">Things to consider</h3><ul class="mb-0">@foreach (var x in r.Cautions) { <li>@x</li> }</ul> }
+            </div>
+        </div>
+    }
+    </div>
+    <div class="alert alert-info">Adopting is a long commitment. Visit a shelter, talk to a veterinarian, and spend time with the animal before you decide.</div>
+}
+
+<form asp-action="Quiz" method="post" class="pc-card pc-card-body" style="max-width:860px" novalidate>
+    <div asp-validation-summary="All" class="alert alert-danger"></div>
+    <fieldset class="mb-4"><legend class="form-label fs-6">1. Where do you live?</legend><div class="choice-grid">
+        @Html.Raw(Opt("Space", "Small", "Small apartment", "Little room to roam", a.Space))@Html.Raw(Opt("Space", "Medium", "Medium home", "Some room indoors", a.Space))@Html.Raw(Opt("Space", "Large", "Large home or garden", "Plenty of space", a.Space))</div></fieldset>
+    <fieldset class="mb-4"><legend class="form-label fs-6">2. How active are you?</legend><div class="choice-grid">
+        @Html.Raw(Opt("Activity", "Low", "Calm", "Mostly relaxed days", a.Activity))@Html.Raw(Opt("Activity", "Moderate", "Moderate", "Some walks and outings", a.Activity))@Html.Raw(Opt("Activity", "High", "Very active", "Running, hiking, outdoors", a.Activity))</div></fieldset>
+    <fieldset class="mb-4"><legend class="form-label fs-6">3. How much time are you at home each day?</legend><div class="choice-grid">
+        @Html.Raw(Opt("TimeAtHome", "Little", "Under 4 hours", "Long days away", a.TimeAtHome))@Html.Raw(Opt("TimeAtHome", "Some", "4 to 8 hours", "Mixed", a.TimeAtHome))@Html.Raw(Opt("TimeAtHome", "Lots", "More than 8 hours", "Home most of the day", a.TimeAtHome))</div></fieldset>
+    <fieldset class="mb-4"><legend class="form-label fs-6">4. What is your monthly pet budget?</legend><div class="choice-grid">
+        @Html.Raw(Opt("Budget", "Low", "Tight", "Basics only", a.Budget))@Html.Raw(Opt("Budget", "Medium", "Comfortable", "Food, vet and extras", a.Budget))@Html.Raw(Opt("Budget", "High", "Flexible", "Room for grooming and care", a.Budget))</div></fieldset>
+    <fieldset class="mb-4"><legend class="form-label fs-6">5. Have you had a pet before?</legend><div class="choice-grid">
+        @Html.Raw(Opt("Experience", "First", "First time", null, a.Experience))@Html.Raw(Opt("Experience", "Some", "A little", null, a.Experience))@Html.Raw(Opt("Experience", "Experienced", "Experienced", null, a.Experience))</div></fieldset>
+    <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="kids" name="Answers.HasYoungChildren" value="true" @(a.HasYoungChildren ? "checked" : "") /><input type="hidden" name="Answers.HasYoungChildren" value="false" /><label class="form-check-label" for="kids">6. There are young children at home</label></div>
+    <div class="form-check mb-4"><input class="form-check-input" type="checkbox" id="allergy" name="Answers.HasAllergies" value="true" @(a.HasAllergies ? "checked" : "") /><input type="hidden" name="Answers.HasAllergies" value="false" /><label class="form-check-label" for="allergy">7. Someone in the household has pet allergies</label></div>
+    <button class="btn btn-primary" type="submit">@(Model.Results == null ? "See my match" : "Update my match")</button>
+</form>

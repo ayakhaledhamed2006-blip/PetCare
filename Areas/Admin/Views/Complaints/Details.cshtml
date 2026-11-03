@@ -1,0 +1,17 @@
+@model Complaint
+@{ ViewData["Title"] = Model.Subject; var c = Model; }
+<div class="page-head"><div><a asp-action="Index" class="btn btn-link px-0"><i class="bi bi-arrow-left me-1"></i>Complaints</a><h1>@c.Subject</h1><p>Filed @c.CreatedAtUtc.ToLocalString()</p></div><partial name="_StatusBadge" model="c.Status.ToString()" /></div>
+<div class="row g-4">
+    <div class="col-lg-7"><div class="pc-card pc-card-body"><dl class="kv"><dt>From</dt><dd>@c.SubmittedBy.FullName (@c.SubmittedBy.Email)</dd><dt>About</dt><dd>@(c.AgainstUser != null ? c.AgainstUser.FullName + " (" + c.AgainstUser.Email + ")" : "General")</dd><dt>Description</dt><dd>@c.Description</dd>@if (c.ResolvedBy != null) { <dt>Closed by</dt><dd>@c.ResolvedBy.FullName on @c.ResolvedAtUtc.ToLocalString()</dd> }</dl>
+    @if (c.AgainstUser != null) { <a class="btn btn-soft btn-sm" asp-controller="Users" asp-action="Index" asp-route-search="@c.AgainstUser.Email">Find this user to suspend</a> }</div></div>
+    <div class="col-lg-5">
+        <form asp-action="Review" method="post" class="pc-card pc-card-body" novalidate>
+            <h2 class="h5">Take action</h2>
+            <input type="hidden" name="Id" value="@c.Id" />
+            <div class="mb-3"><label class="form-label" for="Status">Status</label><select id="Status" name="Status" class="form-select">@foreach (var s in Enum.GetValues<ComplaintStatus>()) { <option value="@s" selected="@(c.Status == s)">@s.Pretty()</option> }</select></div>
+            <div class="mb-3"><label class="form-label" for="ActionTaken">Action taken</label><input id="ActionTaken" name="ActionTaken" class="form-control" value="@c.ActionTaken" maxlength="500" placeholder="e.g. Warning sent, account suspended" /></div>
+            <div class="mb-3"><label class="form-label" for="AdminResponse">Response to the user</label><textarea id="AdminResponse" name="AdminResponse" class="form-control" rows="4" maxlength="2000">@c.AdminResponse</textarea></div>
+            <button class="btn btn-primary w-100" type="submit" data-busy>Save and notify user</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,18 @@
+@model SupportTicket
+@{ ViewData["Title"] = Model.Subject; }
+<div class="page-head"><div><a asp-action="Index" class="btn btn-link px-0"><i class="bi bi-arrow-left me-1"></i>Tickets</a><h1>@Model.Subject</h1><p>From @Model.User.FullName · @Model.CreatedAtUtc.ToLocalString()</p></div><partial name="_StatusBadge" model="Model.Status.ToString()" /></div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="pc-card pc-card-body mb-3"><div class="small text-muted mb-1">@Model.User.FullName wrote</div><div style="white-space:pre-line">@Model.Description</div></div>
+        @foreach (var r in Model.Replies.OrderBy(r => r.CreatedAtUtc)) { <div class="pc-card pc-card-body mb-3 @(r.IsStaff ? "border-success" : "")"><div class="small text-muted mb-1">@(r.IsStaff ? "Support: " : "") @r.Author.FullName · @r.CreatedAtUtc.ToLocalString()</div><div style="white-space:pre-line">@r.Message</div></div> }
+        @if (Model.Status != TicketStatus.Closed)
+        {
+            <form asp-action="Reply" method="post" class="pc-card pc-card-body"><input type="hidden" name="TicketId" value="@Model.Id" /><label class="form-label" for="Message">Reply to the user</label><textarea id="Message" name="Message" class="form-control mb-3" rows="4" maxlength="3000" required></textarea><button class="btn btn-primary" type="submit" data-busy>Send reply</button></form>
+        }
+    </div>
+    <div class="col-lg-4">
+        <form asp-action="SetStatus" asp-route-id="@Model.Id" method="post" class="pc-card pc-card-body"><h2 class="h5">Status</h2>
+            <select name="status" class="form-select mb-3" aria-label="Status">@foreach (var s in Enum.GetValues<TicketStatus>()) { <option value="@s" selected="@(Model.Status == s)">@s.Pretty()</option> }</select>
+            <button class="btn btn-soft w-100" type="submit">Update status</button></form>
+    </div>
+</div>

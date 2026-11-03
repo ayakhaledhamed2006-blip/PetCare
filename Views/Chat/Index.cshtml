@@ -1,0 +1,25 @@
+@model ChatViewModel
+@{ ViewData["Title"] = "Consultation chat"; var a = Model.Appointment; }
+<div class="page-head">
+    <div><a href="@Model.BackUrl" class="btn btn-link px-0"><i class="bi bi-arrow-left me-1"></i>Back to appointment</a>
+    <h1>Chat with @Model.OtherName</h1><p>About @a.Pet.Name · @a.ScheduledStartUtc.ToLocalString()</p></div>
+    <partial name="_StatusBadge" model="a.Status.ToString()" />
+</div>
+<div class="pc-card chat-box" id="chatRoot" data-appointment="@a.Id" data-me="@Model.CurrentUserId">
+    <div class="chat-status" id="chatStatus" aria-live="polite">Connecting…</div>
+    <div class="chat-stream" id="chatStream" role="log" aria-label="Messages">
+        @if (Model.Messages.Count == 0) { <div class="text-center text-muted my-auto" id="chatEmpty">No messages yet. Say hello and describe what you would like help with.</div> }
+        @foreach (var m in Model.Messages)
+        {
+            var mine = m.SenderId == Model.CurrentUserId;
+            <div class="msg @(mine ? "mine" : "")"><div class="m-meta">@(mine ? "You" : m.Sender?.FullName) · @m.SentAtUtc.ToLocalString("dd MMM, HH:mm")</div><div class="m-text">@m.Content</div></div>
+        }
+    </div>
+    <form class="chat-form" id="chatForm">
+        <label class="visually-hidden" for="chatInput">Message</label>
+        <textarea id="chatInput" class="form-control" rows="1" maxlength="2000" placeholder="Write a message. Press Enter to send." autocomplete="off"></textarea>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i><span class="visually-hidden">Send</span></button>
+    </form>
+</div>
+<p class="small text-muted mt-2">Chat is for advice and follow-up. In an emergency, go to the nearest veterinary clinic.</p>
+@section Scripts { <script src="~/js/chat.js" asp-append-version="true"></script> }

@@ -1,0 +1,76 @@
+@model Appointment
+@{ ViewData["Title"] = "Appointment"; var a = Model; var proposeDefault = a.ScheduledStartUtc.ToLocalString("yyyy-MM-dd'T'HH:mm"); }
+<div class="page-head">
+    <div><a asp-action="Index" class="btn btn-link px-0"><i class="bi bi-arrow-left me-1"></i>Appointments</a><h1>@a.Pet.Name · @a.Owner.FullName</h1><p>@a.ScheduledStartUtc.ToLocalString("dddd dd MMM yyyy, HH:mm") · @a.DurationMinutes minutes</p></div>
+    <partial name="_StatusBadge" model="a.Status.ToString()" />
+</div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="pc-card pc-card-body mb-4">
+            <dl class="kv">
+                <dt>Pet</dt><dd>@a.Pet.Name · @a.Pet.Species.Pretty(), @a.Pet.Breed · @a.Pet.AgeText</dd>
+                <dt>Owner</dt><dd>@a.Owner.FullName · @a.Owner.PhoneNumber</dd>
+                <dt>Reason</dt><dd>@a.Reason</dd>
+                @if (a.ProposedStartUtc.HasValue) { <dt>Proposed time</dt><dd>@a.ProposedStartUtc.ToLocalString("dddd dd MMM, HH:mm") (waiting for the owner)</dd> }
+                @if (!string.IsNullOrWhiteSpace(a.VetNotes)) { <dt>Notes</dt><dd>@a.VetNotes</dd> }
+            </dl>
+        </div>
+        @if (a.Status is AppointmentStatus.Approved or AppointmentStatus.Completed)
+        {
+            <div class="pc-card pc-card-body">
+                <h2 class="h5">Patient record</h2>
+                <p class="text-muted">You can review @a.Pet.Name's history and add records while this appointment is approved or completed.</p>
+                <a class="btn btn-soft me-2" asp-controller="Patients" asp-action="Details" asp-route-id="@a.PetId"><i class="bi bi-clipboard2-pulse me-1"></i>View medical history</a>
+                <a class="btn btn-soft" asp-controller="Records" asp-action="Create" asp-route-petId="@a.PetId"><i class="bi bi-plus-lg me-1"></i>Add record</a>
+            </div>
+        }
+    </div>
+    <div class="col-lg-5">
+        <div class="pc-card pc-card-body">
+            <h2 class="h5">Respond</h2>
+            @if (a.Status == AppointmentStatus.Requested)
+            {
+                <form asp-action="Respond" method="post" class="mb-3">
+                    <input type="hidden" name="Id" value="@a.Id" /><input type="hidden" name="Action" value="approve" />
+                    <label class="form-label" for="noteA">Note for the owner (optional)</label><textarea id="noteA" name="Note" class="form-control mb-2" rows="2" maxlength="1000"></textarea>
+                    <button class="btn btn-primary w-100" type="submit">Approve appointment</button>
+                </form>
+                <form asp-action="Respond" method="post" class="mb-3" data-confirm="Decline this request? The owner will be notified." data-confirm-button="Decline">
+                    <input type="hidden" name="Id" value="@a.Id" /><input type="hidden" name="Action" value="reject" />
+                    <label class="form-label" for="noteR">Reason (optional)</label><input id="noteR" name="Note" class="form-control mb-2" maxlength="1000" />
+                    <button class="btn btn-outline-danger w-100" type="submit">Decline</button>
+                </form>
+            }
+            @if (a.Status is AppointmentStatus.Requested or AppointmentStatus.Approved)
+            {
+                <form asp-action="Respond" method="post" class="mb-3">
+                    <input type="hidden" name="Id" value="@a.Id" /><input type="hidden" name="Action" value="propose" />
+                    <label class="form-label" for="propose">Propose another time</label>
+                    <input id="propose" name="ProposedLocal" type="datetime-local" class="form-control mb-2" value="@proposeDefault" required />
+                    <input name="Note" class="form-control mb-2" placeholder="Note (optional)" maxlength="1000" />
+                    <button class="btn btn-soft w-100" type="submit">Send new time</button>
+                </form>
+            }
+            @if (a.Status == AppointmentStatus.Approved)
+            {
+                <a class="btn btn-primary w-100 mb-2" asp-area="" asp-controller="Chat" asp-action="Index" asp-route-id="@a.Id"><i class="bi bi-chat-dots me-1"></i>Open chat</a>
+                <form asp-action="Complete" method="post" class="mb-2" data-confirm="Mark this consultation as completed?" data-confirm-button="Complete">
+                    <input type="hidden" name="id" value="@a.Id" />
+                    <label class="form-label" for="notesC">Advice or summary (visible to the owner)</label><textarea id="notesC" name="notes" class="form-control mb-2" rows="3" maxlength="1000"></textarea>
+                    <button class="btn btn-soft w-100" type="submit">Mark as completed</button>
+                </form>
+            }
+            @if (a.Status is AppointmentStatus.Requested or AppointmentStatus.Approved or AppointmentStatus.RescheduleProposed)
+            {
+                <form asp-action="Cancel" method="post" data-confirm="Cancel this appointment? The owner will be notified." data-confirm-button="Cancel appointment">
+                    <input type="hidden" name="id" value="@a.Id" /><button class="btn btn-outline-danger w-100" type="submit">Cancel appointment</button>
+                </form>
+            }
+            @if (a.Status is AppointmentStatus.Completed or AppointmentStatus.Rejected or AppointmentStatus.Cancelled)
+            {
+                @if (a.Status == AppointmentStatus.Completed) { <a class="btn btn-primary w-100" asp-area="" asp-controller="Chat" asp-action="Index" asp-route-id="@a.Id"><i class="bi bi-chat-dots me-1"></i>Open follow-up chat</a> }
+                else { <p class="text-muted mb-0">This appointment is closed.</p> }
+            }
+        </div>
+    </div>
+</div>

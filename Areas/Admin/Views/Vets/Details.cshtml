@@ -1,0 +1,53 @@
+@model VeterinarianProfile
+@{ ViewData["Title"] = "Veterinarian"; var act = (VetActivity)ViewBag.Activity; var v = Model; }
+<div class="page-head"><div><a asp-action="Index" class="btn btn-link px-0"><i class="bi bi-arrow-left me-1"></i>Veterinarians</a><h1>Dr. @v.User.FullName</h1><p>@v.Specialization</p></div>
+<div class="d-flex gap-2"><partial name="_StatusBadge" model="v.ApprovalStatus.ToString()" />@if (v.IsVerified) { <span class="badge-soft badge-soft-success"><i class="bi bi-patch-check-fill"></i>Verified</span> }</div></div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="pc-card pc-card-body mb-4"><h2 class="h5">Application</h2>
+            <dl class="kv"><dt>Email</dt><dd>@v.User.Email</dd><dt>Phone</dt><dd>@v.User.PhoneNumber</dd><dt>Clinic</dt><dd>@(v.ClinicName ?? "Not provided")</dd><dt>Experience</dt><dd>@v.YearsExperience years</dd><dt>About</dt><dd>@(string.IsNullOrWhiteSpace(v.Bio) ? "Not provided" : v.Bio)</dd><dt>Submitted</dt><dd>@v.SubmittedAtUtc.ToLocalString()</dd>
+            @if (v.ReviewedAtUtc.HasValue) { <dt>Reviewed</dt><dd>@v.ReviewedAtUtc.ToLocalString()</dd> }
+            @if (!string.IsNullOrEmpty(v.RejectionReason)) { <dt>Rejection reason</dt><dd>@v.RejectionReason</dd> }</dl>
+            <h3 class="h6 mt-3">Documents</h3>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var (label, kind, path) in new[] { ("CV", "cv", v.CvPath), ("Certificate", "certificate", v.CertificatePath), ("ID card", "idcard", v.IdCardPath) })
+                {
+                    if (string.IsNullOrEmpty(path)) { <span class="file-chip text-muted"><i class="bi bi-exclamation-circle"></i>@label missing</span> }
+                    else { <a class="file-chip" target="_blank" rel="noopener" asp-area="" asp-controller="Files" asp-action="VetDoc" asp-route-id="@v.Id" asp-route-kind="@kind"><i class="bi bi-file-earmark-text"></i>@label</a> }
+                }
+            </div>
+        </div>
+        <div class="pc-card pc-card-body"><h2 class="h5">Supervision</h2>
+            <div class="row g-3 text-center">
+                <div class="col-6 col-md-3"><div class="stat-value">@act.Appointments</div><div class="stat-label">Appointments</div></div>
+                <div class="col-6 col-md-3"><div class="stat-value">@act.Completed</div><div class="stat-label">Completed</div></div>
+                <div class="col-6 col-md-3"><div class="stat-value">@act.Cancelled</div><div class="stat-label">Cancelled or declined</div></div>
+                <div class="col-6 col-md-3"><div class="stat-value">@act.RecordsCreated</div><div class="stat-label">Records added</div></div>
+            </div>
+            <p class="text-muted small mt-3 mb-0">@act.MessagesSent consultation message(s) sent. To act on a problem, suspend the account from <a asp-controller="Users" asp-action="Index" asp-route-search="@v.User.Email">Users</a>.</p>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="pc-card pc-card-body">
+            <h2 class="h5">Decision</h2>
+            @if (v.ApprovalStatus != ApprovalStatus.Approved)
+            {
+                <form asp-action="Approve" asp-route-id="@v.Id" method="post" class="mb-3" data-confirm="Approve this veterinarian? They will be able to receive appointment requests." data-confirm-button="Approve"><button class="btn btn-primary w-100" type="submit">Approve application</button></form>
+            }
+            @if (v.ApprovalStatus != ApprovalStatus.Rejected)
+            {
+                <form asp-action="Reject" asp-route-id="@v.Id" method="post" data-confirm="Reject this application? The veterinarian will see your reason." data-confirm-button="Reject">
+                    <label class="form-label" for="reason">Reason for rejection</label><textarea id="reason" name="reason" class="form-control mb-2" rows="3" maxlength="500" required></textarea>
+                    <button class="btn btn-outline-danger w-100" type="submit">Reject application</button>
+                </form>
+            }
+            @if (v.ApprovalStatus == ApprovalStatus.Approved)
+            {
+                <hr />
+                <h3 class="h6">Credential verification</h3>
+                <p class="small text-muted">After checking the documents, mark the profile as verified. Owners see a verified badge.</p>
+                <form asp-action="Verify" asp-route-id="@v.Id" method="post"><input type="hidden" name="verified" value="@((!v.IsVerified).ToString().ToLower())" /><button class="btn @(v.IsVerified ? "btn-outline-danger" : "btn-soft") w-100" type="submit">@(v.IsVerified ? "Remove verification" : "Mark as verified")</button></form>
+            }
+        </div>
+    </div>
+</div>

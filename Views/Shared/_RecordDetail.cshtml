@@ -1,0 +1,51 @@
+@* Model: MedicalRecord. ViewData["Mode"] = "Owner" or "Vet". *@
+@model MedicalRecord
+@{
+    var mode = ViewData["Mode"] as string ?? "Owner";
+    var controller = mode == "Vet" ? "Records" : "MedicalRecords";
+    bool canEdit = ViewData["CanEdit"] as bool? ?? false;
+    string backController = mode == "Vet" ? "Patients" : "Pets";
+}
+<div class="page-head">
+    <div>
+        <a asp-area="@mode" asp-controller="@backController" asp-action="Details" asp-route-id="@Model.PetId" class="btn btn-link px-0"><i class="bi bi-arrow-left me-1"></i>@Model.Pet.Name</a>
+        <h1>@Model.Title</h1>
+        <p>@Model.Type.Pretty() · @Model.RecordDate.ToString("dd MMM yyyy")</p>
+    </div>
+    @if (canEdit)
+    {
+        <div class="d-flex gap-2">
+            <a class="btn btn-soft" asp-area="@mode" asp-controller="@controller" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil me-1"></i>Edit</a>
+            @if (mode == "Owner")
+            {
+                <form asp-area="Owner" asp-controller="MedicalRecords" asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Delete this medical record and its attachments? This cannot be undone." data-confirm-button="Delete record">
+                    <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash me-1"></i>Delete</button>
+                </form>
+            }
+        </div>
+    }
+</div>
+<div class="pc-card pc-card-body" style="max-width:860px">
+    <dl class="kv">
+        <dt>Type</dt><dd>@Model.Type.Pretty()</dd>
+        <dt>Date</dt><dd>@Model.RecordDate.ToString("dd MMM yyyy")</dd>
+        @if (!string.IsNullOrWhiteSpace(Model.Diagnosis)) { <dt>Diagnosis</dt><dd>@Model.Diagnosis</dd> }
+        @if (!string.IsNullOrWhiteSpace(Model.Treatment)) { <dt>Treatment</dt><dd>@Model.Treatment</dd> }
+        @if (!string.IsNullOrWhiteSpace(Model.Medication)) { <dt>Medication</dt><dd>@Model.Medication</dd> }
+        @if (!string.IsNullOrWhiteSpace(Model.Notes)) { <dt>Notes</dt><dd>@Model.Notes</dd> }
+        @if (Model.NextDueDate.HasValue) { <dt>Next due</dt><dd>@Model.NextDueDate.Value.ToString("dd MMM yyyy")</dd> }
+        <dt>Added by</dt><dd>@(Model.CreatedBy?.FullName ?? "Unknown") on @Model.CreatedAtUtc.ToLocalString()</dd>
+        @if (Model.UpdatedAtUtc.HasValue) { <dt>Last updated</dt><dd>@Model.UpdatedAtUtc.ToLocalString()</dd> }
+    </dl>
+    @if (Model.Attachments.Count > 0)
+    {
+        <hr />
+        <h2 class="h6">Attachments</h2>
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var a in Model.Attachments)
+            {
+                <a class="file-chip" target="_blank" rel="noopener" asp-area="" asp-controller="Files" asp-action="Attachment" asp-route-id="@a.Id"><i class="bi @(a.ContentType == "application/pdf" ? "bi-file-earmark-pdf" : "bi-image")"></i>@a.OriginalName <span class="text-muted">(@((a.SizeBytes / 1024) + 1) KB)</span></a>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,33 @@
+@model PetFormViewModel
+@{ bool edit = Model.Id > 0; ViewData["Title"] = edit ? "Edit pet" : "Add a pet"; }
+<div class="page-head"><div><h1>@(edit ? "Edit " + Model.Name : "Add a pet")</h1><p>Tell us about your pet. An estimated birth date is fine.</p></div></div>
+<form asp-action="@(edit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="pc-card pc-card-body" style="max-width:860px" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row g-4">
+        <div class="col-md-4 text-center">
+            <img id="photoPreview" class="pet-photo rounded-4 mb-3 @(edit && !string.IsNullOrEmpty(Model.ExistingPhotoPath) ? "" : "d-none")" src="@(edit ? Url.Action("Pet", "Files", new { area = "", id = Model.Id }) : "")" alt="Pet photo preview" />
+            <label asp-for="Photo" class="form-label d-block"></label>
+            <input asp-for="Photo" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.gif" data-preview="#photoPreview" />
+            @if (edit && !string.IsNullOrEmpty(Model.ExistingPhotoPath))
+            {
+                <div class="form-check mt-2 text-start"><input asp-for="RemovePhoto" class="form-check-input" /><label asp-for="RemovePhoto" class="form-check-label"></label></div>
+            }
+        </div>
+        <div class="col-md-8">
+            <div class="row g-3">
+                <div class="col-12"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="field-validation-error"></span></div>
+                <div class="col-6"><label asp-for="Species" class="form-label">Type</label><select asp-for="Species" asp-items="Html.GetEnumSelectList<PetSpecies>()" class="form-select"></select></div>
+                <div class="col-6"><label asp-for="Gender" class="form-label"></label><select asp-for="Gender" asp-items="Html.GetEnumSelectList<PetGender>()" class="form-select"></select></div>
+                <div class="col-md-6"><label asp-for="Breed" class="form-label"></label><input asp-for="Breed" class="form-control" list="breedList" autocomplete="off" /><datalist id="breedList"></datalist><span asp-validation-for="Breed" class="field-validation-error"></span></div>
+                <div class="col-md-6"><label asp-for="DateOfBirth" class="form-label"></label><input asp-for="DateOfBirth" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" /><span asp-validation-for="DateOfBirth" class="field-validation-error"></span></div>
+                <div class="col-12"><label asp-for="HealthStatus" class="form-label"></label><input asp-for="HealthStatus" class="form-control" placeholder="e.g. Healthy, allergic to chicken" /></div>
+            </div>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-primary" type="submit" data-busy>@(edit ? "Save changes" : "Add pet")</button>
+        @if (edit) { <a class="btn btn-soft" asp-action="Details" asp-route-id="@Model.Id">Cancel</a> } else { <a class="btn btn-soft" asp-action="Index">Cancel</a> }
+    </div>
+</form>
+@section Scripts { <script src="~/js/pets.js" asp-append-version="true"></script> }

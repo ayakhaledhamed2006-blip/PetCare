@@ -1,0 +1,56 @@
+@model List<CareReminder>
+@{
+    ViewData["Title"] = "Reminders";
+    ReminderStatus? status = ViewBag.Status; int? petId = ViewBag.PetId; ReminderCategory? category = ViewBag.Category;
+    var pets = ViewBag.Pets as List<SelectListItem> ?? new List<SelectListItem>();
+}
+<div class="page-head"><div><h1>Care reminders</h1><p>Vaccines, medication, feeding, grooming and checkups.</p></div><a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>New reminder</a></div>
+
+<form method="get" class="pc-card filter-bar">
+    <div><label class="form-label" for="status">Status</label><select id="status" name="status" class="form-select"><option value="">All</option>@foreach (var s in Enum.GetValues<ReminderStatus>()) { <option value="@s" selected="@(status == s)">@s.Pretty()</option> }</select></div>
+    <div><label class="form-label" for="petId">Pet</label><select id="petId" name="petId" class="form-select"><option value="">All pets</option>@foreach (var p in pets) { <option value="@p.Value" selected="@(petId.HasValue && p.Value == petId.Value.ToString())">@p.Text</option> }</select></div>
+    <div><label class="form-label" for="category">Type</label><select id="category" name="category" class="form-select"><option value="">All types</option>@foreach (var c in Enum.GetValues<ReminderCategory>()) { <option value="@c" selected="@(category == c)">@c.Pretty()</option> }</select></div>
+    <button class="btn btn-primary" type="submit">Filter</button>
+</form>
+
+<div class="pc-card">
+@if (Model.Count == 0)
+{
+    <partial name="_EmptyState" model='new EmptyStateModel("bi-alarm", "No reminders to show", "Create a reminder and PetCare will notify you before it is due.", "/Owner/Reminders/Create", "Create a reminder")' />
+}
+else
+{
+    <div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Task</th><th>Pet</th><th>Due</th><th>Repeats</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            var overdue = r.Status == ReminderStatus.Active && r.DueAtUtc < DateTime.UtcNow;
+            <tr>
+                <td><div class="fw-bold"><i class="bi @UiHelpers.CategoryIcon(r.Category.ToString()) me-1 text-muted"></i>@r.Title</div><div class="small text-muted">@r.Category.Pretty() · notify @(r.NotifyBeforeMinutes == 0 ? "at the time" : r.NotifyBeforeMinutes >= 1440 ? (r.NotifyBeforeMinutes / 1440) + " day(s) before" : r.NotifyBeforeMinutes >= 60 ? (r.NotifyBeforeMinutes / 60) + " h before" : r.NotifyBeforeMinutes + " min before")</div></td>
+                <td>@r.Pet.Name</td>
+                <td>@r.DueAtUtc.ToLocalString() @if (overdue) { <span class="badge-soft badge-soft-danger ms-1">Overdue</span> }</td>
+                <td>@(r.Recurrence == Recurrence.None ? "Once" : r.Recurrence.Pretty())</td>
+                <td><partial name="_StatusBadge" model="r.Status.ToString()" /></td>
+                <td class="text-end">
+                    @if (r.Status == ReminderStatus.Active)
+                    {
+                        <div class="d-inline-flex gap-1">
+                            <form asp-action="Complete" asp-route-id="@r.Id" method="post"><button class="btn btn-sm btn-soft" type="submit"><i class="bi bi-check2 me-1"></i>Done</button></form>
+                            <a class="btn btn-sm btn-soft" asp-action="Edit" asp-route-id="@r.Id">Edit</a>
+                            <form asp-action="Cancel" asp-route-id="@r.Id" method="post" data-confirm="Cancel this reminder? You will not be notified about it." data-confirm-button="Cancel reminder"><button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button></form>
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-action="Delete" asp-route-id="@r.Id" method="post" data-confirm="Remove this reminder from your list?" data-confirm-button="Remove"><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i><span class="visually-hidden">Remove</span></button></form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+}
+</div>

@@ -1,0 +1,10 @@
+@model string
+@{ ViewData["Title"] = "Error"; Layout = "_PublicLayout"; }
+<div class="container py-5">
+    <div class="empty">
+        <div class="empty-icon"><i class="bi bi-emoji-frown"></i></div>
+        <h1 class="h3">That did not work</h1>
+        <p>Something went wrong on our side. Try again in a moment. If it keeps happening, contact support and mention this code: <code>@Model</code></p>
+        <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Back to home</a>
+    </div>
+</div>

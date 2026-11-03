@@ -1,0 +1,45 @@
+@model PetDetailsViewModel
+@{ var p = Model.Pet; ViewData["Title"] = p.Name; ViewData["Mode"] = "Owner"; }
+<div class="page-head">
+    <div class="d-flex gap-3 align-items-center">
+        <img class="pet-avatar" src="@Url.Action("Pet", "Files", new { area = "", id = p.Id })" alt="Photo of @p.Name" />
+        <div>
+            <a asp-action="Index" class="btn btn-link px-0 py-0"><i class="bi bi-arrow-left me-1"></i>My pets</a>
+            <h1>@p.Name</h1>
+            <div class="pet-facts"><span><i class="bi bi-tag"></i>@p.Species.Pretty(), @p.Breed</span><span><i class="bi @(p.Gender == PetGender.Male ? "bi-gender-male" : "bi-gender-female")"></i>@p.Gender</span><span><i class="bi bi-cake2"></i>@p.AgeText old</span>@if (!string.IsNullOrWhiteSpace(p.HealthStatus)) { <span><i class="bi bi-heart-pulse"></i>@p.HealthStatus</span> }</div>
+        </div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-soft" asp-action="Edit" asp-route-id="@p.Id"><i class="bi bi-pencil me-1"></i>Edit</a>
+        <form asp-action="Delete" asp-route-id="@p.Id" method="post" data-confirm="Are you sure you want to delete @p.Name? Their medical records, reminders and photo will be removed, and upcoming appointments cancelled." data-confirm-button="Delete pet">
+            <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash me-1"></i>Delete</button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="pc-card">
+            <div class="pc-card-head"><h2>Medical history</h2><a class="btn btn-primary btn-sm" asp-controller="MedicalRecords" asp-action="Create" asp-route-petId="@p.Id"><i class="bi bi-plus-lg me-1"></i>Add record</a></div>
+            <div class="pc-card-body"><partial name="_RecordTimeline" model="Model.Records" view-data="ViewData" /></div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="pc-card mb-4">
+            <div class="pc-card-head"><h2>Reminders</h2><a class="btn btn-link btn-sm" asp-controller="Reminders" asp-action="Create" asp-route-petId="@p.Id">Add</a></div>
+            @if (Model.Reminders.Count == 0) { <div class="pc-card-body text-muted">No active reminders for @p.Name.</div> }
+            else
+            {
+                <ul class="flat-list">@foreach (var r in Model.Reminders) { <li><div class="fw-bold"><i class="bi @UiHelpers.CategoryIcon(r.Category.ToString()) me-1 text-muted"></i>@r.Title</div><div class="small text-muted">@r.DueAtUtc.ToLocalString()</div></li> }</ul>
+            }
+        </div>
+        <div class="pc-card">
+            <div class="pc-card-head"><h2>Veterinary visits</h2><a class="btn btn-link btn-sm" asp-controller="Appointments" asp-action="Book" asp-route-petId="@p.Id">Book</a></div>
+            @if (Model.Appointments.Count == 0) { <div class="pc-card-body text-muted">No consultations yet.</div> }
+            else
+            {
+                <ul class="flat-list">@foreach (var a in Model.Appointments) { <li class="d-flex justify-content-between gap-2"><div><a class="fw-bold" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">Dr. @a.VeterinarianProfile.User.FullName</a><div class="small text-muted">@a.ScheduledStartUtc.ToLocalString()</div></div><partial name="_StatusBadge" model="a.Status.ToString()" /></li> }</ul>
+            }
+        </div>
+    </div>
+</div>

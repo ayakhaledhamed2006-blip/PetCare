@@ -1,0 +1,36 @@
+/* PetCare design tokens: warm cream, sage, teal, with a coral accent used sparingly. */
+:root {
+  --pc-cream: #FAF6EE;
+  --pc-cream-2: #F3ECDD;
+  --pc-surface: #FFFFFF;
+  --pc-line: #E9E1CF;
+  --pc-ink: #263434;
+  --pc-muted: #5F6D6C;
+  --pc-sage: #8FAE9A;
+  --pc-sage-soft: #E4EEE7;
+  --pc-sage-deep: #4F7A6A;
+  --pc-teal: #2A7F82;
+  --pc-teal-dark: #1F6265;
+  --pc-teal-night: #17484A;
+  --pc-teal-soft: #DDEFEF;
+  --pc-coral: #F0735A;
+  --pc-coral-soft: #FDE6E0;
+  --pc-coral-ink: #B2371F;
+  --pc-amber-soft: #FBF0D2;
+  --pc-amber-ink: #7A5A06;
+  --pc-radius: 16px;
+  --pc-radius-sm: 10px;
+  --pc-shadow: 0 1px 2px rgba(58, 48, 25, .06), 0 6px 18px rgba(58, 48, 25, .05);
+  --pc-shadow-lg: 0 18px 50px rgba(32, 60, 60, .18);
+  --pc-font: "Nunito", "Segoe UI", ui-rounded, system-ui, -apple-system, "Trebuchet MS", sans-serif;
+
+  --bs-body-bg: var(--pc-cream);
+  --bs-body-color: var(--pc-ink);
+  --bs-body-font-family: var(--pc-font);
+  --bs-primary: #2A7F82;
+  --bs-primary-rgb: 42, 127, 130;
+  --bs-link-color: var(--pc-teal-dark);
+  --bs-link-hover-color: var(--pc-teal-night);
+  --bs-border-color: var(--pc-line);
+  --bs-border-radius: var(--pc-radius-sm);
+}

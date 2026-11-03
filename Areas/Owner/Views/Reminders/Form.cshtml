@@ -1,0 +1,22 @@
+@model ReminderFormViewModel
+@{ bool edit = Model.Id > 0; ViewData["Title"] = edit ? "Edit reminder" : "New reminder"; }
+<div class="page-head"><div><h1>@(edit ? "Edit reminder" : "New reminder")</h1><p>Choose when the task is due and when PetCare should tell you.</p></div></div>
+<form asp-action="@(edit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="pc-card pc-card-body" style="max-width:760px" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="row g-3">
+        <div class="col-md-6"><label asp-for="PetId" class="form-label"></label><select asp-for="PetId" asp-items="Model.Pets" class="form-select"><option value="">Choose a pet</option></select><span asp-validation-for="PetId" class="field-validation-error"></span></div>
+        <div class="col-md-6"><label asp-for="Category" class="form-label">Type</label><select asp-for="Category" asp-items="Html.GetEnumSelectList<ReminderCategory>()" class="form-select"></select></div>
+        <div class="col-12"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" placeholder="e.g. Rabies booster, morning pill, nail trim" /><span asp-validation-for="Title" class="field-validation-error"></span></div>
+        <div class="col-md-6"><label asp-for="DueAtLocal" class="form-label"></label><input asp-for="DueAtLocal" type="datetime-local" class="form-control" /><span asp-validation-for="DueAtLocal" class="field-validation-error"></span></div>
+        <div class="col-md-3">
+            <label asp-for="NotifyBeforeMinutes" class="form-label"></label>
+            <select asp-for="NotifyBeforeMinutes" class="form-select">
+                <option value="0">At the time</option><option value="15">15 min before</option><option value="30">30 min before</option><option value="60">1 hour before</option>
+                <option value="120">2 hours before</option><option value="720">12 hours before</option><option value="1440">1 day before</option><option value="2880">2 days before</option>
+            </select>
+        </div>
+        <div class="col-md-3"><label asp-for="Recurrence" class="form-label">Repeat</label><select asp-for="Recurrence" asp-items="Html.GetEnumSelectList<Recurrence>()" class="form-select"></select></div>
+        <div class="col-12"><label asp-for="Notes" class="form-label"></label><textarea asp-for="Notes" class="form-control" rows="2"></textarea></div>
+    </div>
+    <div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit" data-busy>@(edit ? "Save changes" : "Create reminder")</button><a class="btn btn-soft" asp-action="Index">Cancel</a></div>
+</form>

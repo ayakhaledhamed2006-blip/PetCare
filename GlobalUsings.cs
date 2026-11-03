@@ -1,0 +1,14 @@
+global using System.ComponentModel.DataAnnotations;
+global using System.ComponentModel.DataAnnotations.Schema;
+global using System.Security.Claims;
+global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.Identity;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.EntityFrameworkCore;
+global using PetCare.Data;
+global using PetCare.Helpers;
+global using PetCare.Interfaces;
+global using PetCare.Models;
+global using PetCare.Services;
+global using PetCare.ViewModels;
+global using PetCare.Controllers.Base;

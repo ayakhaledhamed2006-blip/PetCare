@@ -1,0 +1,26 @@
+@model SupportIndexViewModel
+@{ ViewData["Title"] = "Support"; }
+<div class="page-head">
+    <div><h1>Support</h1><p>Ask for help with the app, or report a problem with a person or a service.</p></div>
+    <div class="d-flex gap-2"><a class="btn btn-primary" asp-action="NewTicket"><i class="bi bi-plus-lg me-1"></i>New ticket</a><a class="btn btn-soft" asp-action="NewComplaint"><i class="bi bi-flag me-1"></i>File a complaint</a></div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="pc-card"><div class="pc-card-head"><h2>My support tickets</h2></div>
+        @if (Model.Tickets.Count == 0) { <partial name="_EmptyState" model='new EmptyStateModel("bi-life-preserver", "No tickets yet", "Need help with PetCare? Open a ticket and we will reply here.", "/Support/NewTicket", "Open a ticket")' /> }
+        else {
+            <ul class="flat-list">@foreach (var t in Model.Tickets) {
+                <li class="d-flex justify-content-between gap-3 align-items-center"><div><a class="fw-bold" asp-action="Ticket" asp-route-id="@t.Id">@t.Subject</a><div class="small text-muted">@t.CreatedAtUtc.ToLocalString("dd MMM yyyy")</div></div><partial name="_StatusBadge" model="t.Status.ToString()" /></li>
+            }</ul> }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="pc-card"><div class="pc-card-head"><h2>My complaints</h2></div>
+        @if (Model.Complaints.Count == 0) { <partial name="_EmptyState" model='new EmptyStateModel("bi-flag", "No complaints", "If something went wrong, tell us and an administrator will look into it.", "/Support/NewComplaint", "File a complaint")' /> }
+        else {
+            <ul class="flat-list">@foreach (var c in Model.Complaints) {
+                <li class="d-flex justify-content-between gap-3 align-items-center"><div><a class="fw-bold" asp-action="Complaint" asp-route-id="@c.Id">@c.Subject</a><div class="small text-muted">@c.CreatedAtUtc.ToLocalString("dd MMM yyyy")</div></div><partial name="_StatusBadge" model="c.Status.ToString()" /></li>
+            }</ul> }
+        </div>
+    </div>
+</div>

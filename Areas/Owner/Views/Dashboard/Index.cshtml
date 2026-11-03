@@ -1,0 +1,99 @@
+@model OwnerDashboardViewModel
+@{ ViewData["Title"] = "Overview"; var first = Model.Name.Split(' ')[0]; }
+<div class="page-head">
+    <div><h1>Hello, @first</h1><p>Here is what needs your attention today.</p></div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary" asp-controller="Pets" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Add a pet</a>
+        <a class="btn btn-soft" asp-controller="Reminders" asp-action="Create"><i class="bi bi-alarm me-1"></i>New reminder</a>
+        <a class="btn btn-soft" asp-controller="Appointments" asp-action="Vets"><i class="bi bi-heart-pulse me-1"></i>Find a vet</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><a class="pc-card stat" asp-controller="Pets" asp-action="Index"><span class="stat-icon tone-sage"><i class="bi bi-balloon-heart"></i></span><div><div class="stat-value">@Model.Pets.Count</div><div class="stat-label">Pets</div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="pc-card stat" asp-controller="Reminders" asp-action="Index"><span class="stat-icon tone-teal"><i class="bi bi-alarm"></i></span><div><div class="stat-value">@Model.ActiveReminderCount</div><div class="stat-label">Active reminders</div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="pc-card stat" asp-controller="Reminders" asp-action="Index"><span class="stat-icon tone-coral"><i class="bi bi-exclamation-circle"></i></span><div><div class="stat-value">@Model.OverdueCount</div><div class="stat-label">Overdue</div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="pc-card stat" asp-controller="Appointments" asp-action="Index"><span class="stat-icon tone-amber"><i class="bi bi-calendar-check"></i></span><div><div class="stat-value">@Model.Appointments.Count</div><div class="stat-label">Upcoming visits</div></div></a></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="pc-card mb-4">
+            <div class="pc-card-head"><h2>My pets</h2><a asp-controller="Pets" asp-action="Index" class="btn btn-link btn-sm">See all</a></div>
+            <div class="pc-card-body">
+            @if (Model.Pets.Count == 0)
+            {
+                <partial name="_EmptyState" model='new EmptyStateModel("bi-balloon-heart", "You have not added any pets yet", "Add your first pet to start a medical history and set reminders.", "/Owner/Pets/Create", "Add a pet")' />
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var p in Model.Pets.Take(6)) { <div class="col-sm-6 col-lg-4"><partial name="_PetCard" model="p" /></div> }
+                </div>
+            }
+            </div>
+        </div>
+
+        <div class="pc-card">
+            <div class="pc-card-head"><h2>Upcoming appointments</h2><a asp-controller="Appointments" asp-action="Index" class="btn btn-link btn-sm">All appointments</a></div>
+            @if (Model.Appointments.Count == 0)
+            {
+                <partial name="_EmptyState" model='new EmptyStateModel("bi-calendar-heart", "No appointments scheduled", "Book a consultation with a verified veterinarian whenever you have a question.", "/Owner/Appointments/Vets", "Find a vet")' />
+            }
+            else
+            {
+                <ul class="flat-list">
+                @foreach (var a in Model.Appointments)
+                {
+                    <li class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                        <div><a class="fw-bold" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">@a.Pet.Name with Dr. @a.VeterinarianProfile.User.FullName</a>
+                        <div class="small text-muted">@a.ScheduledStartUtc.ToLocalString("ddd dd MMM, HH:mm")</div></div>
+                        <partial name="_StatusBadge" model="a.Status.ToString()" />
+                    </li>
+                }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="pc-card mb-4">
+            <div class="pc-card-head"><h2>Next reminders</h2><a asp-controller="Reminders" asp-action="Index" class="btn btn-link btn-sm">Manage</a></div>
+            @if (Model.Reminders.Count == 0)
+            {
+                <partial name="_EmptyState" model='new EmptyStateModel("bi-alarm", "No reminders", "Set one for vaccines, medication, feeding or grooming.", "/Owner/Reminders/Create", "Create a reminder")' />
+            }
+            else
+            {
+                <ul class="flat-list">
+                @foreach (var r in Model.Reminders)
+                {
+                    var overdue = r.DueAtUtc < DateTime.UtcNow;
+                    <li class="d-flex gap-3 align-items-start">
+                        <span class="stat-icon @(overdue ? "tone-coral" : "tone-teal")" style="width:40px;height:40px;font-size:1.1rem"><i class="bi @UiHelpers.CategoryIcon(r.Category.ToString())"></i></span>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">@r.Title</div>
+                            <div class="small text-muted">@r.Pet.Name · @(overdue ? "Overdue since " : "")@r.DueAtUtc.ToLocalString("dd MMM, HH:mm")</div>
+                        </div>
+                        <form asp-controller="Reminders" asp-action="Complete" asp-route-id="@r.Id" method="post"><input type="hidden" name="returnUrl" value="/Owner/Dashboard" /><button class="btn btn-sm btn-soft" type="submit" title="Mark as done"><i class="bi bi-check2"></i><span class="visually-hidden">Mark as done</span></button></form>
+                    </li>
+                }
+                </ul>
+            }
+        </div>
+
+        <div class="pc-card">
+            <div class="pc-card-head"><h2>Tips for your pets</h2><a asp-controller="Guide" asp-action="Index" class="btn btn-link btn-sm">Pet guide</a></div>
+            @if (Model.Articles.Count == 0) { <div class="pc-card-body text-muted">No articles yet.</div> }
+            else
+            {
+                <ul class="flat-list">
+                @foreach (var a in Model.Articles)
+                {
+                    <li><a class="fw-bold text-decoration-none" asp-area="" asp-controller="Articles" asp-action="Details" asp-route-slug="@a.Slug">@a.Title</a><div class="small text-muted">@a.Category@(a.TargetSpecies.HasValue ? " · " + a.TargetSpecies.Value.Pretty() : "")</div></li>
+                }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

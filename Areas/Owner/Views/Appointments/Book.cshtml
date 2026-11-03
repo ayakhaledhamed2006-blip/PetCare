@@ -1,0 +1,45 @@
+@model BookAppointmentViewModel
+@{ ViewData["Title"] = "Book a consultation"; var profiles = ViewBag.VetProfiles as List<VeterinarianProfile> ?? new(); }
+<div class="page-head"><div><a asp-action="Vets" class="btn btn-link px-0"><i class="bi bi-arrow-left me-1"></i>Veterinarians</a><h1>Book a consultation</h1><p>The veterinarian will approve your request or suggest another time.</p></div></div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form asp-action="Book" method="post" class="pc-card pc-card-body" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="mb-3"><label asp-for="VeterinarianProfileId" class="form-label"></label><select asp-for="VeterinarianProfileId" asp-items="Model.Vets" class="form-select" id="vetSelect"><option value="">Choose a veterinarian</option></select><span asp-validation-for="VeterinarianProfileId" class="field-validation-error"></span></div>
+            <div class="mb-3"><label asp-for="PetId" class="form-label"></label><select asp-for="PetId" asp-items="Model.Pets" class="form-select"><option value="">Choose a pet</option></select><span asp-validation-for="PetId" class="field-validation-error"></span></div>
+            <div class="mb-3"><label asp-for="ScheduledLocal" class="form-label"></label><input asp-for="ScheduledLocal" type="datetime-local" class="form-control" /><span asp-validation-for="ScheduledLocal" class="field-validation-error"></span></div>
+            <div class="mb-4"><label asp-for="Reason" class="form-label"></label><textarea asp-for="Reason" class="form-control" rows="4" placeholder="What would you like help with?"></textarea><span asp-validation-for="Reason" class="field-validation-error"></span></div>
+            <div class="d-flex gap-2"><button class="btn btn-primary" type="submit" data-busy>Send request</button><a class="btn btn-soft" asp-action="Vets">Cancel</a></div>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <div class="pc-card pc-card-body">
+            <h2 class="h5">Weekly hours</h2>
+            <p class="small text-muted">Choose a time inside the veterinarian's hours. Without hours set, any time can be requested.</p>
+            @foreach (var v in profiles)
+            {
+                <div class="vet-hours" data-vet="@v.Id" hidden>
+                    <div class="fw-bold mb-2">Dr. @v.User.FullName</div>
+                    @if (v.Availabilities.Count == 0) { <div class="text-muted">No weekly hours published yet.</div> }
+                    else
+                    {
+                        <ul class="list-unstyled mb-0">@foreach (var a in v.Availabilities.OrderBy(a => a.DayOfWeek).ThenBy(a => a.StartTime)) { <li class="d-flex justify-content-between border-bottom py-1"><span>@a.DayOfWeek</span><span class="text-muted">@a.StartTime.ToString(@"hh\:mm") to @a.EndTime.ToString(@"hh\:mm")</span></li> }</ul>
+                    }
+                </div>
+            }
+            <div class="text-muted" id="hoursHint">Select a veterinarian to see their hours.</div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+<script>
+    (function () {
+        var sel = document.getElementById('vetSelect'), hint = document.getElementById('hoursHint');
+        function show() {
+            document.querySelectorAll('.vet-hours').forEach(function (d) { d.hidden = d.dataset.vet !== sel.value; });
+            hint.hidden = !!sel.value;
+        }
+        sel.addEventListener('change', show); show();
+    })();
+</script>
+}

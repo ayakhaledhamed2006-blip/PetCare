@@ -1,0 +1,32 @@
+@model RegisterVetViewModel
+@{ Layout = "_AuthLayout"; ViewData["Title"] = "Apply as a veterinarian"; ViewData["SideTitle"] = "Reach pet owners who need your advice."; }
+<h1 class="h2 mb-1">Apply as a veterinarian</h1>
+<p class="text-muted mb-4">An administrator reviews your documents before your account is activated.</p>
+<form asp-action="RegisterVet" method="post" enctype="multipart/form-data" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" autocomplete="name" /><span asp-validation-for="FullName" class="field-validation-error"></span></div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="email" /><span asp-validation-for="Email" class="field-validation-error"></span></div>
+        <div class="col-md-6"><label asp-for="PhoneNumber" class="form-label"></label><input asp-for="PhoneNumber" class="form-control" type="tel" /><span asp-validation-for="PhoneNumber" class="field-validation-error"></span></div>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="new-password" /><span asp-validation-for="Password" class="field-validation-error"></span></div>
+        <div class="col-md-6"><label asp-for="ConfirmPassword" class="form-label"></label><input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="field-validation-error"></span></div>
+    </div>
+    <hr class="my-4" />
+    <h2 class="h5 mb-3">Professional details</h2>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6"><label asp-for="Specialization" class="form-label"></label><input asp-for="Specialization" class="form-control" placeholder="e.g. Small animal medicine" /><span asp-validation-for="Specialization" class="field-validation-error"></span></div>
+        <div class="col-md-6"><label asp-for="ClinicName" class="form-label"></label><input asp-for="ClinicName" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="YearsExperience" class="form-label"></label><input asp-for="YearsExperience" class="form-control" type="number" min="0" max="60" /><span asp-validation-for="YearsExperience" class="field-validation-error"></span></div>
+    </div>
+    <div class="mb-3"><label asp-for="Bio" class="form-label"></label><textarea asp-for="Bio" class="form-control" rows="3"></textarea></div>
+    <h2 class="h5 mb-1 mt-4">Documents</h2>
+    <p class="text-muted small">PDF, JPG, PNG or WebP, up to 5 MB each. Only administrators can open them.</p>
+    <div class="mb-3"><label asp-for="CvFile" class="form-label"></label><input asp-for="CvFile" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp" /><span asp-validation-for="CvFile" class="field-validation-error"></span></div>
+    <div class="mb-3"><label asp-for="CertificateFile" class="form-label"></label><input asp-for="CertificateFile" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp" /><span asp-validation-for="CertificateFile" class="field-validation-error"></span></div>
+    <div class="mb-4"><label asp-for="IdCardFile" class="form-label"></label><input asp-for="IdCardFile" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp" /><span asp-validation-for="IdCardFile" class="field-validation-error"></span></div>
+    <button type="submit" class="btn btn-primary w-100" data-busy>Submit application</button>
+</form>
+<p class="text-center mt-4 mb-0">Already registered? <a asp-action="Login" class="fw-bold">Sign in</a></p>
+@section Scripts { <partial name="_ValidationScripts" /> }

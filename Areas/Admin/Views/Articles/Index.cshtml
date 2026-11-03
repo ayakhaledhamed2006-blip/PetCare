@@ -1,0 +1,24 @@
+@model PagedResult<CareArticle>
+@{ ViewData["Title"] = "Care articles"; string? q = ViewBag.Q; string? category = ViewBag.Category; }
+<div class="page-head"><div><h1>Care articles</h1><p>Create, publish and remove educational content.</p></div><a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>New article</a></div>
+<form method="get" class="pc-card filter-bar">
+    <div class="flex-grow-1"><label class="form-label" for="q">Search</label><input id="q" name="q" value="@q" class="form-control" /></div>
+    <div><label class="form-label" for="category">Topic</label><select id="category" name="category" class="form-select"><option value="">All topics</option>@foreach (var c in ArticleCategories.All) { <option value="@c" selected="@(c == category)">@c</option> }</select></div>
+    <button class="btn btn-primary" type="submit">Filter</button>
+</form>
+<div class="pc-card">
+@if (Model.Items.Count == 0) { <partial name="_EmptyState" model='new EmptyStateModel("bi-journal-richtext", "No articles", "Create the first article.", "/Admin/Articles/Create", "New article")' /> }
+else
+{
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Title</th><th>Topic</th><th>Pet</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+    @foreach (var a in Model.Items) {
+        <tr><td><strong>@a.Title</strong><div class="small text-muted">@a.CreatedAtUtc.ToLocalString("dd MMM yyyy")</div></td><td>@a.Category</td><td>@(a.TargetSpecies.HasValue ? a.TargetSpecies.Value.Pretty() : "All")</td>
+        <td><partial name="_StatusBadge" model='a.IsPublished ? "Active" : "Pending"' /> <span class="small text-muted">@(a.IsPublished ? "Published" : "Draft")</span></td>
+        <td class="text-end"><div class="d-inline-flex gap-1">
+            <a class="btn btn-sm btn-soft" asp-action="Edit" asp-route-id="@a.Id">Edit</a>
+            <form asp-action="Toggle" asp-route-id="@a.Id" method="post"><button class="btn btn-sm btn-soft" type="submit">@(a.IsPublished ? "Unpublish" : "Publish")</button></form>
+            <form asp-action="Delete" asp-route-id="@a.Id" method="post" data-confirm="Delete this article permanently?" data-confirm-button="Delete"><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i><span class="visually-hidden">Delete</span></button></form></div></td></tr> }
+    </tbody></table></div>
+}
+</div>
+<partial name="_Pager" model="new PagerModel(Model.Page, Model.TotalPages)" />

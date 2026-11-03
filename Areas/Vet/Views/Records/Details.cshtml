@@ -1,0 +1,3 @@
+@model MedicalRecord
+@{ ViewData["Title"] = Model.Title; ViewData["Mode"] = "Vet"; ViewData["CanEdit"] = Model.CreatedByUserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value; }
+<partial name="_RecordDetail" model="Model" view-data="ViewData" />

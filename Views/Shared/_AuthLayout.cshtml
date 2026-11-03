@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><partial name="_Head" /></head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <form id="af-form" class="d-none">@Html.AntiForgeryToken()</form>
+    <div class="auth-wrap">
+        <aside class="auth-side">
+            <div>
+                <a class="brand" asp-area="" asp-controller="Home" asp-action="Index"><img src="~/images/logo.svg" alt="" />PetCare</a>
+                <div class="mt-5">
+                    <h2>@(ViewData["SideTitle"] ?? "Every vaccine, visit and meal, remembered.")</h2>
+                    <ul class="auth-points auth-extra">
+                        <li><i class="bi bi-journal-medical"></i><span>Keep each pet's medical history in one safe place.</span></li>
+                        <li><i class="bi bi-bell"></i><span>Get reminders before vaccinations and checkups are due.</span></li>
+                        <li><i class="bi bi-chat-heart"></i><span>Ask a verified veterinarian when you are unsure.</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="auth-extra small">Faculty of Computers and Information, Luxor University</div>
+            <svg class="paw-bg" viewBox="0 0 64 64" aria-hidden="true"><g fill="#fff"><ellipse cx="32" cy="42" rx="12" ry="9.5"/><ellipse cx="17" cy="30" rx="5" ry="6.5" transform="rotate(-18 17 30)"/><ellipse cx="27" cy="21" rx="5" ry="6.8"/><ellipse cx="37" cy="21" rx="5" ry="6.8"/><ellipse cx="47" cy="30" rx="5" ry="6.5" transform="rotate(18 47 30)"/></g></svg>
+        </aside>
+        <main class="auth-main" id="main">
+            <div class="auth-card">
+                <partial name="_Flash" />
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+    <partial name="_CoreScripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

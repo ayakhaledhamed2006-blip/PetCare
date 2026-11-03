@@ -1,0 +1,14 @@
+@model PagedResult<Complaint>
+@{ ViewData["Title"] = "Complaints"; ComplaintStatus? status = ViewBag.Status; }
+<div class="page-head"><div><h1>Complaints and reports</h1><p>Review what users reported and record the action taken.</p></div></div>
+<ul class="nav nav-pills mb-3 gap-1 flex-wrap"><li class="nav-item"><a class="nav-link @(status == null ? "active" : "")" asp-action="Index">All</a></li>@foreach (var s in Enum.GetValues<ComplaintStatus>()) { <li class="nav-item"><a class="nav-link @(status == s ? "active" : "")" asp-action="Index" asp-route-status="@s">@s.Pretty()</a></li> }</ul>
+<div class="pc-card">
+@if (Model.Items.Count == 0) { <partial name="_EmptyState" model='new EmptyStateModel("bi-flag", "No complaints", "Nothing to review for this filter.")' /> }
+else
+{
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Subject</th><th>From</th><th>About</th><th>Filed</th><th>Status</th><th></th></tr></thead><tbody>
+    @foreach (var c in Model.Items) { <tr><td class="fw-bold">@c.Subject</td><td>@c.SubmittedBy.FullName</td><td>@(c.AgainstUser?.FullName ?? "General")</td><td>@c.CreatedAtUtc.ToLocalString("dd MMM yyyy")</td><td><partial name="_StatusBadge" model="c.Status.ToString()" /></td><td class="text-end"><a class="btn btn-sm btn-soft" asp-action="Details" asp-route-id="@c.Id">Open</a></td></tr> }
+    </tbody></table></div>
+}
+</div>
+<partial name="_Pager" model="new PagerModel(Model.Page, Model.TotalPages)" />

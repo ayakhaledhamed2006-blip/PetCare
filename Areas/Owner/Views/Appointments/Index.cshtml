@@ -1,0 +1,28 @@
+@model List<Appointment>
+@{ ViewData["Title"] = "Appointments"; AppointmentStatus? status = ViewBag.Status; }
+<div class="page-head"><div><h1>My appointments</h1><p>Consultation requests and visits with veterinarians.</p></div><a class="btn btn-primary" asp-action="Vets"><i class="bi bi-plus-lg me-1"></i>Book a consultation</a></div>
+<ul class="nav nav-pills mb-3 gap-1 flex-wrap">
+    <li class="nav-item"><a class="nav-link @(status == null ? "active" : "")" asp-action="Index">All</a></li>
+    @foreach (var s in Enum.GetValues<AppointmentStatus>()) { <li class="nav-item"><a class="nav-link @(status == s ? "active" : "")" asp-action="Index" asp-route-status="@s">@s.Pretty()</a></li> }
+</ul>
+<div class="pc-card">
+@if (Model.Count == 0)
+{
+    <partial name="_EmptyState" model='new EmptyStateModel("bi-calendar-heart", "No appointments here", "Book a consultation with a verified veterinarian.", "/Owner/Appointments/Vets", "Find a vet")' />
+}
+else
+{
+    <ul class="flat-list">
+    @foreach (var a in Model)
+    {
+        <li class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+            <div>
+                <a class="fw-bold" asp-action="Details" asp-route-id="@a.Id">@a.Pet.Name with Dr. @a.VeterinarianProfile.User.FullName</a>
+                <div class="small text-muted"><i class="bi bi-clock me-1"></i>@a.ScheduledStartUtc.ToLocalString("ddd dd MMM yyyy, HH:mm") · @a.Reason</div>
+            </div>
+            <partial name="_StatusBadge" model="a.Status.ToString()" />
+        </li>
+    }
+    </ul>
+}
+</div>

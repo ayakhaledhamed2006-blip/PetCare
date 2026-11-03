@@ -1,0 +1,63 @@
+@model CareArticle
+
+@{
+    ViewData["Title"] = Model.Title;
+    var pub = User.Identity?.IsAuthenticated != true;
+}
+
+@if (pub)
+{
+    <div class="container py-4">
+        <a asp-action="Index" class="btn btn-link px-0 mb-2">
+            <i class="bi bi-arrow-left me-1"></i>All tips
+        </a>
+
+        <article class="pc-card pc-card-body">
+            <div class="d-flex gap-2 flex-wrap mb-2">
+                <span class="badge-soft badge-soft-neutral">@Model.Category</span>
+                @if (Model.TargetSpecies.HasValue)
+                {
+                    <span class="badge-soft badge-soft-info">@Model.TargetSpecies.Value.Pretty()s</span>
+                }
+            </div>
+
+            <h1>@Model.Title</h1>
+            <p class="text-muted">
+                Updated @((Model.UpdatedAtUtc ?? Model.CreatedAtUtc).ToLocalString("dd MMM yyyy"))
+            </p>
+
+            <div class="article-body">@ArticleRenderer.ToHtml(Model.Content)</div>
+            <hr class="my-4" />
+            <p class="small text-muted mb-0">
+                This article is general information. For a diagnosis or treatment, talk to your veterinarian.
+            </p>
+        </article>
+    </div>
+}
+else
+{
+    <a asp-action="Index" class="btn btn-link px-0 mb-2">
+        <i class="bi bi-arrow-left me-1"></i>All tips
+    </a>
+
+    <article class="pc-card pc-card-body">
+        <div class="d-flex gap-2 flex-wrap mb-2">
+            <span class="badge-soft badge-soft-neutral">@Model.Category</span>
+            @if (Model.TargetSpecies.HasValue)
+            {
+                <span class="badge-soft badge-soft-info">@Model.TargetSpecies.Value.Pretty()s</span>
+            }
+        </div>
+
+        <h1>@Model.Title</h1>
+        <p class="text-muted">
+            Updated @((Model.UpdatedAtUtc ?? Model.CreatedAtUtc).ToLocalString("dd MMM yyyy"))
+        </p>
+
+        <div class="article-body">@ArticleRenderer.ToHtml(Model.Content)</div>
+        <hr class="my-4" />
+        <p class="small text-muted mb-0">
+            This article is general information. For a diagnosis or treatment, talk to your veterinarian.
+        </p>
+    </article>
+}

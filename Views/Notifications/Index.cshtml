@@ -1,0 +1,43 @@
+@model PagedResult<Notification>
+@{ ViewData["Title"] = "Notifications"; bool unread = ViewBag.Unread; }
+<div class="page-head">
+    <div><h1>Notifications</h1><p>Reminders, appointment updates and messages for you.</p></div>
+    <form asp-action="MarkAllRead" method="post"><button class="btn btn-soft" type="submit"><i class="bi bi-check2-all me-1"></i>Mark all as read</button></form>
+</div>
+<ul class="nav nav-pills mb-3 gap-1">
+    <li class="nav-item"><a class="nav-link @(!unread ? "active" : "")" asp-action="Index" asp-route-unread="false">All</a></li>
+    <li class="nav-item"><a class="nav-link @(unread ? "active" : "")" asp-action="Index" asp-route-unread="true">Unread</a></li>
+</ul>
+<div class="pc-card">
+@if (Model.Items.Count == 0)
+{
+    <partial name="_EmptyState" model='new EmptyStateModel("bi-bell-slash", "Nothing here", "When something needs your attention it will show up here.")' />
+}
+else
+{
+    <ul class="flat-list">
+        @foreach (var n in Model.Items)
+        {
+            <li class="notif-row @(n.IsRead ? "" : "unread")">
+                <span class="stat-icon tone-teal" style="width:40px;height:40px;font-size:1.1rem"><i class="bi @UiHelpers.CategoryIcon(n.Type.ToString())"></i></span>
+                <div class="flex-grow-1">
+                    <div class="fw-bold">@n.Title @if (!n.IsRead) { <span class="badge-soft badge-soft-info ms-1">New</span> }</div>
+                    <div class="text-muted">@n.Message</div>
+                    <div class="small text-muted">@n.CreatedAtUtc.ToLocalString()</div>
+                </div>
+                <div class="d-flex gap-1">
+                    @if (!string.IsNullOrEmpty(n.LinkUrl))
+                    {
+                        <form asp-action="Read" asp-route-id="@n.Id" method="post"><button class="btn btn-sm btn-soft" type="submit">Open</button></form>
+                    }
+                    else if (!n.IsRead)
+                    {
+                        <form asp-action="Read" asp-route-id="@n.Id" method="post"><button class="btn btn-sm btn-soft" type="submit">Mark as read</button></form>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+}
+</div>
+<partial name="_Pager" model="new PagerModel(Model.Page, Model.TotalPages)" />

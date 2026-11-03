@@ -1,0 +1,45 @@
+
+# Build output
+bin/
+obj/
+TestResults/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Secrets and local configuration
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+.env
+.env.*
+!.env.example
+secrets.json
+
+# Deployment credentials and profiles
+Properties/PublishProfiles/
+*.publishsettings
+*.pfx
+*.pem
+*.key
+
+# User uploaded files
+App_Data/uploads/
+!App_Data/uploads/.gitkeep
+App_Data/emails/
+
+# Frontend libraries (restored by LibMan)
+wwwroot/lib/
+
+# Local databases and backups
+*.mdf
+*.ldf
+*.bak
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs and temporary files
+*.log

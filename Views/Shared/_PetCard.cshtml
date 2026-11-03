@@ -1,0 +1,12 @@
+@model Pet
+<a class="pc-card pet-card" asp-area="Owner" asp-controller="Pets" asp-action="Details" asp-route-id="@Model.Id">
+    <img class="pet-photo" src="@Url.Action("Pet", "Files", new { area = "", id = Model.Id })" alt="Photo of @Model.Name" loading="lazy" />
+    <div class="pet-meta">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <h3 class="h5 mb-1">@Model.Name</h3>
+            <i class="bi @(Model.Gender == PetGender.Male ? "bi-gender-male" : "bi-gender-female") text-muted" title="@Model.Gender"></i>
+        </div>
+        <div class="text-muted small">@Model.Breed · @Model.Species.Pretty()</div>
+        <div class="text-muted small">@Model.AgeText old</div>
+    </div>
+</a>
