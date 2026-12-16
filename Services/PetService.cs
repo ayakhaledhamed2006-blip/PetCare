@@ -34,11 +34,11 @@ public class PetService : IPetService
 
     public async Task<ServiceResult<Pet>> CreateAsync(string ownerId, PetFormViewModel vm)
     {
-        if (!vm.DateOfBirth.HasValue) return ServiceResult<Pet>.Fail("Enter the date of birth.");
+        if (AgeHelper.BirthDateError(vm.DateOfBirth) is { } dobError) return ServiceResult<Pet>.Fail(dobError);
         var pet = new Pet
         {
             OwnerId = ownerId, Name = vm.Name.Trim(), Species = vm.Species, Gender = vm.Gender,
-            Breed = vm.Breed.Trim(), DateOfBirth = vm.DateOfBirth.Value.Date, HealthStatus = vm.HealthStatus?.Trim()
+            Breed = vm.Breed.Trim(), DateOfBirth = vm.DateOfBirth!.Value.Date, HealthStatus = vm.HealthStatus?.Trim()
         };
         if (vm.Photo is { Length: > 0 })
         {
@@ -56,7 +56,7 @@ public class PetService : IPetService
     {
         var pet = await GetOwnedAsync(ownerId, vm.Id);
         if (pet == null) return ServiceResult.Fail("Pet not found.");
-        if (!vm.DateOfBirth.HasValue) return ServiceResult.Fail("Enter the date of birth.");
+        if (AgeHelper.BirthDateError(vm.DateOfBirth) is { } dobError) return ServiceResult.Fail(dobError);
 
         string? newPhoto = null;
         if (vm.Photo is { Length: > 0 })
@@ -67,7 +67,7 @@ public class PetService : IPetService
         }
 
         pet.Name = vm.Name.Trim(); pet.Species = vm.Species; pet.Gender = vm.Gender;
-        pet.Breed = vm.Breed.Trim(); pet.DateOfBirth = vm.DateOfBirth.Value.Date; pet.HealthStatus = vm.HealthStatus?.Trim();
+        pet.Breed = vm.Breed.Trim(); pet.DateOfBirth = vm.DateOfBirth!.Value.Date; pet.HealthStatus = vm.HealthStatus?.Trim();
 
         if (newPhoto != null) { _storage.Delete(pet.PhotoPath); pet.PhotoPath = newPhoto; }
         else if (vm.RemovePhoto) { _storage.Delete(pet.PhotoPath); pet.PhotoPath = null; }

@@ -22,7 +22,7 @@ public class RegisterOwnerViewModel
     [Required(ErrorMessage = "Enter your email"), EmailAddress(ErrorMessage = "Enter a valid email address")]
     public string Email { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Enter your phone number"), Phone(ErrorMessage = "Enter a valid phone number"), StringLength(20)]
+    [Required(ErrorMessage = "Enter your phone number"), RegularExpression(@"^\+?[0-9]{10,15}$", ErrorMessage = "Enter a valid phone number (10 to 15 digits)")]
     [Display(Name = "Phone number")]
     public string PhoneNumber { get; set; } = string.Empty;
 
@@ -91,7 +91,7 @@ public class ProfileViewModel
     [Display(Name = "Full name")]
     public string FullName { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Enter your phone number"), Phone(ErrorMessage = "Enter a valid phone number"), StringLength(20)]
+    [Required(ErrorMessage = "Enter your phone number"), RegularExpression(@"^\+?[0-9]{10,15}$", ErrorMessage = "Enter a valid phone number (10 to 15 digits)")]
     [Display(Name = "Phone number")]
     public string PhoneNumber { get; set; } = string.Empty;
 

@@ -77,6 +77,9 @@ public class CareReminder
     /// <summary>Stored copy of DueAtUtc - NotifyBeforeMinutes so the background worker can index on it.</summary>
     public DateTime NotifyAtUtc { get; set; }
     public Recurrence Recurrence { get; set; }
+    /// <summary>The original day of the month (local time) of a monthly or yearly reminder. A shorter month
+    /// uses its last day, and the next month returns to this day. Null until the first repeat.</summary>
+    public int? RecurrenceDay { get; set; }
     public ReminderStatus Status { get; set; } = ReminderStatus.Active;
     public bool NotificationSent { get; set; }
     public DateTime? NotificationSentAtUtc { get; set; }

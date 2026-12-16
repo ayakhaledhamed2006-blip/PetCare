@@ -130,14 +130,16 @@ public class VetService : IVetService
         if (!approve) p.IsVerified = false;
         await _db.SaveChangesAsync();
 
-        await _notify.NotifyAsync(p.UserId, NotificationType.VetApproval,
-            approve ? "Your application was approved" : "Your application was rejected",
-            approve ? "Welcome to PetCare. You can now receive appointment requests and set your weekly hours."
-                    : $"Reason: {p.RejectionReason}. You can update your documents and resubmit.",
-            approve ? "/Vet/Dashboard" : "/Account/PendingApproval");
+        await NotifyReviewResultAsync(p, approve);
         await _audit.LogAsync(adminId, approve ? "Veterinarian approved" : "Veterinarian rejected", nameof(VeterinarianProfile), p.Id.ToString(), p.RejectionReason);
         return ServiceResult.Ok();
     }
+
+    private Task NotifyReviewResultAsync(VeterinarianProfile p, bool approved) => approved
+        ? _notify.NotifyAsync(p.UserId, NotificationType.VetApproval, "Your application was approved",
+            "Welcome to PetCare. You can now receive appointment requests and set your weekly hours.", "/Vet/Dashboard")
+        : _notify.NotifyAsync(p.UserId, NotificationType.VetApproval, "Your application was rejected",
+            $"Reason: {p.RejectionReason}. You can update your documents and resubmit.", "/Account/PendingApproval");
 
     public async Task<ServiceResult> SetVerifiedAsync(string adminId, int profileId, bool verified)
     {

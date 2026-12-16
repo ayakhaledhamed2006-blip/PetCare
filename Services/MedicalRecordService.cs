@@ -70,17 +70,11 @@ public class MedicalRecordService : IMedicalRecordService
         var files = await SaveFilesAsync(vm.Files, 0);
         if (!files.Succeeded) return ServiceResult<MedicalRecord>.Fail(files.Error!);
 
-        var record = new MedicalRecord
-        {
-            PetId = pet.Id, Type = vm.Type, Title = vm.Title.Trim(), Diagnosis = vm.Diagnosis?.Trim(), Treatment = vm.Treatment?.Trim(),
-            Medication = vm.Medication?.Trim(), Notes = vm.Notes?.Trim(), RecordDate = vm.RecordDate!.Value.Date,
-            NextDueDate = vm.NextDueDate?.Date, CreatedByUserId = userId
-        };
-        foreach (var f in files.Value!) record.Attachments.Add(ToAttachment(f));
+        var record = new MedicalRecord { PetId = pet.Id, CreatedByUserId = userId };
+        ApplyForm(record, vm, files.Value!);
         _db.MedicalRecords.Add(record);
 
-        if (vm.CreateReminder && vm.NextDueDate.HasValue)
-            await AddReminderAsync(pet.Id, vm);
+        await AddReminderAsync(pet.Id, vm);
 
         await _db.SaveChangesAsync();
 
@@ -101,13 +95,10 @@ public class MedicalRecordService : IMedicalRecordService
         var files = await SaveFilesAsync(vm.Files, record.Attachments.Count);
         if (!files.Succeeded) return ServiceResult.Fail(files.Error!);
 
-        record.Type = vm.Type; record.Title = vm.Title.Trim(); record.Diagnosis = vm.Diagnosis?.Trim();
-        record.Treatment = vm.Treatment?.Trim(); record.Medication = vm.Medication?.Trim(); record.Notes = vm.Notes?.Trim();
-        record.RecordDate = vm.RecordDate!.Value.Date; record.NextDueDate = vm.NextDueDate?.Date;
+        ApplyForm(record, vm, files.Value!);
         record.UpdatedAtUtc = DateTime.UtcNow;
-        foreach (var f in files.Value!) record.Attachments.Add(ToAttachment(f));
 
-        if (vm.CreateReminder && vm.NextDueDate.HasValue) await AddReminderAsync(record.PetId, vm);
+        await AddReminderAsync(record.PetId, vm);
         await _db.SaveChangesAsync();
 
         var who = await _db.Users.Where(u => u.Id == userId).Select(u => u.FullName).FirstAsync();
@@ -170,12 +161,21 @@ public class MedicalRecordService : IMedicalRecordService
         return ServiceResult<List<StoredFile>>.Ok(saved);
     }
 
+    private static void ApplyForm(MedicalRecord record, MedicalRecordFormViewModel vm, List<StoredFile> files)
+    {
+        record.Type = vm.Type; record.Title = vm.Title.Trim(); record.Diagnosis = vm.Diagnosis?.Trim();
+        record.Treatment = vm.Treatment?.Trim(); record.Medication = vm.Medication?.Trim(); record.Notes = vm.Notes?.Trim();
+        record.RecordDate = vm.RecordDate!.Value.Date; record.NextDueDate = vm.NextDueDate?.Date;
+        foreach (var f in files) record.Attachments.Add(ToAttachment(f));
+    }
+
     private static MedicalAttachment ToAttachment(StoredFile f) => new()
     { StoredPath = f.Path, OriginalName = f.OriginalName, ContentType = f.ContentType, SizeBytes = f.Size };
 
     private async Task AddReminderAsync(int petId, MedicalRecordFormViewModel vm)
     {
-        var due = AppTime.ToUtc(vm.NextDueDate!.Value.Date.AddHours(9));
+        if (!vm.CreateReminder || !vm.NextDueDate.HasValue) return;
+        var due = AppTime.ToUtc(vm.NextDueDate.Value.Date.AddHours(9));
         if (due <= DateTime.UtcNow) return;
         var lead = await _settings.GetIntAsync(SettingKeys.ReminderLeadMinutes, 60);
         var category = vm.Type switch
