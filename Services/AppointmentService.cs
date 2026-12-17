@@ -46,20 +46,13 @@ public class AppointmentService : IAppointmentService
         var pet = await _db.Pets.FirstOrDefaultAsync(p => p.Id == vm.PetId && p.OwnerId == ownerId && !p.IsDeleted);
         if (pet == null) return ServiceResult<Appointment>.Fail("Choose one of your pets.");
 
-        var vet = await _db.VeterinarianProfiles.Include(v => v.User)
-            .FirstOrDefaultAsync(v => v.Id == vm.VeterinarianProfileId && v.ApprovalStatus == ApprovalStatus.Approved && !v.User!.IsSuspended);
+        var vet = await FindBookableVetAsync(vm.VeterinarianProfileId.Value);
         if (vet == null) return ServiceResult<Appointment>.Fail("This veterinarian is not available for booking.");
 
         var startUtc = AppTime.ToUtc(vm.ScheduledLocal.Value);
-        var minLead = await _settings.GetIntAsync(SettingKeys.MinLeadHours, 2);
-        if (startUtc < DateTime.UtcNow.AddHours(minLead))
-            return ServiceResult<Appointment>.Fail($"Appointments must be booked at least {minLead} hour(s) ahead.");
-        if (startUtc > DateTime.UtcNow.AddDays(120))
-            return ServiceResult<Appointment>.Fail("You can book up to 120 days ahead.");
-
         var duration = await _settings.GetIntAsync(SettingKeys.SlotMinutes, 30);
-        var slotError = await ValidateSlotAsync(vet.Id, startUtc, duration, 0);
-        if (slotError != null) return ServiceResult<Appointment>.Fail(slotError);
+        var timeError = await BookingWindowErrorAsync(startUtc) ?? await ValidateSlotAsync(vet.Id, startUtc, duration, 0);
+        if (timeError != null) return ServiceResult<Appointment>.Fail(timeError);
 
         var appointment = new Appointment
         {
@@ -82,46 +75,53 @@ public class AppointmentService : IAppointmentService
         var a = await Full().FirstOrDefaultAsync(x => x.Id == vm.Id);
         if (a == null || a.VeterinarianProfile!.UserId != vetUserId) return ServiceResult.Fail("Appointment not found.");
         var note = vm.Note?.Trim();
-        var vetName = a.VeterinarianProfile.User!.FullName;
-        var link = $"/Owner/Appointments/Details/{a.Id}";
-
-        switch (vm.Action)
+        return vm.Action switch
         {
-            case "approve":
-                if (a.Status != AppointmentStatus.Requested) return ServiceResult.Fail("Only new requests can be approved.");
-                var err = await ValidateSlotAsync(a.VeterinarianProfileId, a.ScheduledStartUtc, a.DurationMinutes, a.Id);
-                if (err != null) return ServiceResult.Fail(err);
-                a.Status = AppointmentStatus.Approved; a.VetNotes = note;
-                await Save(a);
-                await _notify.NotifyAsync(a.OwnerId, NotificationType.Appointment, "Appointment approved",
-                    $"Dr. {vetName} approved the consultation for {a.Pet!.Name} on {a.ScheduledStartUtc.ToLocalString()}.", link);
-                break;
+            "approve" => await ApproveAsync(a, note),
+            "reject" => await RejectAsync(a, note),
+            "propose" => await ProposeAsync(a, vm.ProposedLocal, note),
+            _ => ServiceResult.Fail("Unknown action.")
+        };
+    }
 
-            case "reject":
-                if (a.Status != AppointmentStatus.Requested) return ServiceResult.Fail("Only new requests can be rejected.");
-                a.Status = AppointmentStatus.Rejected; a.VetNotes = note;
-                await Save(a);
-                await _notify.NotifyAsync(a.OwnerId, NotificationType.Appointment, "Appointment declined",
-                    $"Dr. {vetName} could not accept the request for {a.Pet!.Name}." + (note != null ? $" Note: {note}" : ""), link);
-                break;
+    private async Task<ServiceResult> ApproveAsync(Appointment a, string? note)
+    {
+        if (a.Status != AppointmentStatus.Requested) return ServiceResult.Fail("Only new requests can be approved.");
+        var error = await ValidateSlotAsync(a.VeterinarianProfileId, a.ScheduledStartUtc, a.DurationMinutes, a.Id);
+        if (error != null) return ServiceResult.Fail(error);
 
-            case "propose":
-                if (a.Status != AppointmentStatus.Requested && a.Status != AppointmentStatus.Approved)
-                    return ServiceResult.Fail("You can only propose a new time for a request or an approved appointment.");
-                if (!vm.ProposedLocal.HasValue) return ServiceResult.Fail("Choose the new date and time.");
-                var proposed = AppTime.ToUtc(vm.ProposedLocal.Value);
-                if (proposed <= DateTime.UtcNow.AddHours(1)) return ServiceResult.Fail("The new time must be in the future.");
-                var err2 = await ValidateSlotAsync(a.VeterinarianProfileId, proposed, a.DurationMinutes, a.Id);
-                if (err2 != null) return ServiceResult.Fail(err2);
-                a.ProposedStartUtc = proposed; a.Status = AppointmentStatus.RescheduleProposed; a.VetNotes = note;
-                await Save(a);
-                await _notify.NotifyAsync(a.OwnerId, NotificationType.Appointment, "New time proposed",
-                    $"Dr. {vetName} proposed {proposed.ToLocalString()} for {a.Pet!.Name}'s consultation. Please accept or decline.", link);
-                break;
+        a.Status = AppointmentStatus.Approved; a.VetNotes = note;
+        await Save(a);
+        await NotifyOwnerAsync(a, "Appointment approved",
+            $"Dr. {VetName(a)} approved the consultation for {a.Pet!.Name} on {a.ScheduledStartUtc.ToLocalString()}.");
+        return ServiceResult.Ok();
+    }
 
-            default:
-                return ServiceResult.Fail("Unknown action.");
-        }
+    private async Task<ServiceResult> RejectAsync(Appointment a, string? note)
+    {
+        if (a.Status != AppointmentStatus.Requested) return ServiceResult.Fail("Only new requests can be rejected.");
+
+        a.Status = AppointmentStatus.Rejected; a.VetNotes = note;
+        await Save(a);
+        await NotifyOwnerAsync(a, "Appointment declined",
+            $"Dr. {VetName(a)} could not accept the request for {a.Pet!.Name}." + (note != null ? $" Note: {note}" : ""));
+        return ServiceResult.Ok();
+    }
+
+    private async Task<ServiceResult> ProposeAsync(Appointment a, DateTime? proposedLocal, string? note)
+    {
+        if (a.Status != AppointmentStatus.Requested && a.Status != AppointmentStatus.Approved)
+            return ServiceResult.Fail("You can only propose a new time for a request or an approved appointment.");
+        if (!proposedLocal.HasValue) return ServiceResult.Fail("Choose the new date and time.");
+        var proposed = AppTime.ToUtc(proposedLocal.Value);
+        if (proposed <= DateTime.UtcNow.AddHours(1)) return ServiceResult.Fail("The new time must be in the future.");
+        var error = await ValidateSlotAsync(a.VeterinarianProfileId, proposed, a.DurationMinutes, a.Id);
+        if (error != null) return ServiceResult.Fail(error);
+
+        a.ProposedStartUtc = proposed; a.Status = AppointmentStatus.RescheduleProposed; a.VetNotes = note;
+        await Save(a);
+        await NotifyOwnerAsync(a, "New time proposed",
+            $"Dr. {VetName(a)} proposed {proposed.ToLocalString()} for {a.Pet!.Name}'s consultation. Please accept or decline.");
         return ServiceResult.Ok();
     }
 
@@ -175,6 +175,7 @@ public class AppointmentService : IAppointmentService
         var a = await Full().FirstOrDefaultAsync(x => x.Id == id);
         if (a == null || a.VeterinarianProfile!.UserId != vetUserId) return ServiceResult.Fail("Appointment not found.");
         if (a.Status != AppointmentStatus.Approved) return ServiceResult.Fail("Only approved appointments can be completed.");
+        if (a.ScheduledStartUtc > DateTime.UtcNow) return ServiceResult.Fail("This appointment has not started yet. You can complete it after its start time.");
         a.Status = AppointmentStatus.Completed;
         if (!string.IsNullOrWhiteSpace(notes)) a.VetNotes = notes.Trim();
         await Save(a);
@@ -187,16 +188,30 @@ public class AppointmentService : IAppointmentService
     // ---- helpers ----
     private async Task Save(Appointment a) { a.UpdatedAtUtc = DateTime.UtcNow; await _db.SaveChangesAsync(); }
 
+    private static string VetName(Appointment a) => a.VeterinarianProfile!.User!.FullName;
+
+    private Task NotifyOwnerAsync(Appointment a, string title, string message) =>
+        _notify.NotifyAsync(a.OwnerId, NotificationType.Appointment, title, message, $"/Owner/Appointments/Details/{a.Id}");
+
+    private Task<VeterinarianProfile?> FindBookableVetAsync(int vetProfileId) =>
+        _db.VeterinarianProfiles.Include(v => v.User)
+            .FirstOrDefaultAsync(v => v.Id == vetProfileId && v.ApprovalStatus == ApprovalStatus.Approved && !v.User!.IsSuspended);
+
+    /// <summary>A booking must respect the minimum lead time and cannot be more than 120 days ahead.</summary>
+    private async Task<string?> BookingWindowErrorAsync(DateTime startUtc)
+    {
+        var minLead = await _settings.GetIntAsync(SettingKeys.MinLeadHours, 2);
+        if (startUtc < DateTime.UtcNow.AddHours(minLead)) return $"Appointments must be booked at least {minLead} hour(s) ahead.";
+        if (startUtc > DateTime.UtcNow.AddDays(120)) return "You can book up to 120 days ahead.";
+        return null;
+    }
+
     /// <summary>Checks the vet's weekly hours (when set) and that no other request/appointment overlaps.</summary>
     private async Task<string?> ValidateSlotAsync(int vetProfileId, DateTime startUtc, int duration, int excludeId)
     {
         var endUtc = startUtc.AddMinutes(duration);
-        var local = AppTime.ToLocal(startUtc);
-        var localEnd = local.AddMinutes(duration);
-
         var hours = await _db.VetAvailabilities.AsNoTracking().Where(h => h.VeterinarianProfileId == vetProfileId).ToListAsync();
-        if (hours.Count > 0 && !hours.Any(h => h.DayOfWeek == local.DayOfWeek && localEnd.Date == local.Date &&
-                                               h.StartTime <= local.TimeOfDay && h.EndTime >= localEnd.TimeOfDay))
+        if (hours.Count > 0 && !hours.Any(h => Covers(h, AppTime.ToLocal(startUtc), duration)))
             return "The veterinarian does not work at that time. Choose a time inside their weekly hours.";
 
         var nearby = await _db.Appointments.AsNoTracking()
@@ -206,5 +221,12 @@ public class AppointmentService : IAppointmentService
         if (nearby.Any(a => a.ScheduledStartUtc < endUtc && a.ScheduledEndUtc > startUtc))
             return "That time is already taken. Choose another slot.";
         return null;
+    }
+
+    private static bool Covers(VetAvailability h, DateTime localStart, int duration)
+    {
+        var localEnd = localStart.AddMinutes(duration);
+        return h.DayOfWeek == localStart.DayOfWeek && localEnd.Date == localStart.Date &&
+               h.StartTime <= localStart.TimeOfDay && h.EndTime >= localEnd.TimeOfDay;
     }
 }

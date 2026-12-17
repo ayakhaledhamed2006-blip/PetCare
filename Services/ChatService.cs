@@ -36,10 +36,18 @@ public class ChatService : IChatService
         _db.ConsultationMessages.Add(msg);
         await _db.SaveChangesAsync();
 
-        bool fromOwner = a.OwnerId == userId;
+        await NotifyOtherPersonAsync(a, userId);
+
+        msg.Sender = await _db.Users.FirstAsync(u => u.Id == userId);
+        return ServiceResult<ConsultationMessage>.Ok(msg);
+    }
+
+    private async Task NotifyOtherPersonAsync(Appointment a, string senderId)
+    {
+        bool fromOwner = a.OwnerId == senderId;
         var recipient = fromOwner ? a.VeterinarianProfile!.UserId : a.OwnerId;
-        var link = fromOwner ? $"/Chat/{a.Id}" : $"/Chat/{a.Id}";
         var senderName = fromOwner ? a.Owner!.FullName : "Dr. " + a.VeterinarianProfile!.User!.FullName;
+        var link = $"/Chat/{a.Id}";
 
         // One unread "new message" notification per conversation, so a chat does not flood the bell.
         bool pending = await _db.Notifications.AnyAsync(n => n.RecipientUserId == recipient && !n.IsRead &&
@@ -47,9 +55,6 @@ public class ChatService : IChatService
         if (!pending)
             await _notify.NotifyAsync(recipient, NotificationType.Message, "New message",
                 $"{senderName} sent a message about {a.Pet!.Name}.", link);
-
-        msg.Sender = await _db.Users.FirstAsync(u => u.Id == userId);
-        return ServiceResult<ConsultationMessage>.Ok(msg);
     }
 
     public async Task MarkReadAsync(string userId, int appointmentId)

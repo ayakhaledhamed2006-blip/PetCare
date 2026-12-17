@@ -168,24 +168,28 @@ public class AdminService : IAdminService
         {
             if (!SettingKeys.Defaults.ContainsKey(item.Key)) return ServiceResult.Fail($"Unknown setting \"{item.Key}\".");
             var value = (item.Value ?? "").Trim();
-            switch (item.Key)
-            {
-                case SettingKeys.ReminderLeadMinutes when !ReminderMath.AllowedLeadMinutes.Contains(int.TryParse(value, out var m) ? m : -1):
-                    return ServiceResult.Fail("Reminder lead time must be one of: " + string.Join(", ", ReminderMath.AllowedLeadMinutes) + " minutes.");
-                case SettingKeys.SlotMinutes when !(int.TryParse(value, out var s) && s is >= 10 and <= 120):
-                    return ServiceResult.Fail("Appointment length must be between 10 and 120 minutes.");
-                case SettingKeys.MinLeadHours when !(int.TryParse(value, out var h) && h is >= 0 and <= 72):
-                    return ServiceResult.Fail("Minimum booking lead time must be between 0 and 72 hours.");
-                case SettingKeys.MaxUploadMb when !(int.TryParse(value, out var u) && u is >= 1 and <= 20):
-                    return ServiceResult.Fail("Maximum upload size must be between 1 and 20 MB.");
-                case SettingKeys.AllowVetRegistration when !bool.TryParse(value, out _):
-                    return ServiceResult.Fail("Allow vet registration must be true or false.");
-                case SettingKeys.MaintenanceBanner when value.Length > 300:
-                    return ServiceResult.Fail("The notice can have up to 300 characters.");
-            }
+            var error = SettingError(item.Key, value);
+            if (error != null) return ServiceResult.Fail(error);
             await _settings.SetAsync(item.Key, value);
         }
         await _audit.LogAsync(adminId, "Settings changed", "SystemSetting");
         return ServiceResult.Ok();
     }
+
+    private static string? SettingError(string key, string value) => key switch
+    {
+        SettingKeys.ReminderLeadMinutes => Unless(ReminderMath.AllowedLeadMinutes.Contains(ToInt(value)),
+            "Reminder lead time must be one of: " + string.Join(", ", ReminderMath.AllowedLeadMinutes) + " minutes."),
+        SettingKeys.SlotMinutes => Unless(ToInt(value) is >= 10 and <= 120, "Appointment length must be between 10 and 120 minutes."),
+        SettingKeys.MinLeadHours => Unless(ToInt(value) is >= 0 and <= 72, "Minimum booking lead time must be between 0 and 72 hours."),
+        SettingKeys.MaxUploadMb => Unless(ToInt(value) is >= 1 and <= 20, "Maximum upload size must be between 1 and 20 MB."),
+        SettingKeys.AllowVetRegistration => Unless(bool.TryParse(value, out _), "Allow vet registration must be true or false."),
+        SettingKeys.MaintenanceBanner => Unless(value.Length <= 300, "The notice can have up to 300 characters."),
+        _ => null
+    };
+
+    private static string? Unless(bool valid, string error) => valid ? null : error;
+
+    // -1 is outside every allowed range, so text that is not a number is rejected.
+    private static int ToInt(string value) => int.TryParse(value, out var n) ? n : -1;
 }

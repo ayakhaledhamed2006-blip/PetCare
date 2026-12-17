@@ -48,6 +48,20 @@ public static class DateExtensions
 
 public static class AgeHelper
 {
+    /// <summary>A pet cannot be older than this many years.</summary>
+    public const int MaxYears = 40;
+
+    public static DateTime EarliestBirthDate => DateTime.Today.AddYears(-MaxYears);
+
+    /// <summary>Returns the error message for an invalid date of birth, or null when the date is valid.</summary>
+    public static string? BirthDateError(DateTime? dob)
+    {
+        if (!dob.HasValue) return "Enter the date of birth.";
+        if (dob.Value.Date > DateTime.Today) return "The date of birth cannot be in the future.";
+        if (dob.Value.Date < EarliestBirthDate) return $"The date of birth cannot be more than {MaxYears} years ago.";
+        return null;
+    }
+
     public static string Describe(DateTime dob)
     {
         var today = DateTime.Today;

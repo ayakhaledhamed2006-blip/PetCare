@@ -90,77 +90,108 @@ public class SpeciesRecommendation
 /// <summary>Transparent rule-based scoring. No machine learning: every point is explained to the user.</summary>
 public static class PetRecommender
 {
+    private class Tally
+    {
+        public int Dog = 50, Cat = 50;
+        public readonly List<string> DogReasons = new(), CatReasons = new(), DogCautions = new(), CatCautions = new();
+        public void Add(int dog, int cat) { Dog += dog; Cat += cat; }
+    }
+
     public static List<SpeciesRecommendation> Recommend(QuizAnswers a)
     {
-        int dog = 50, cat = 50;
-        var dogR = new List<string>(); var catR = new List<string>();
-        var dogC = new List<string>(); var catC = new List<string>();
+        var t = new Tally();
+        ScoreSpace(a.Space, t);
+        ScoreActivity(a.Activity, t);
+        ScoreTime(a.TimeAtHome, t);
+        ScoreBudget(a.Budget, t);
+        ScoreExperience(a.Experience, t);
+        ScoreHousehold(a, t);
 
-        switch (a.Space)
+        if (t.DogReasons.Count == 0) t.DogReasons.Add("Dogs are loyal and love being part of the family routine.");
+        if (t.CatReasons.Count == 0) t.CatReasons.Add("Cats are affectionate and relatively independent companions.");
+
+        return new List<SpeciesRecommendation>
+        {
+            new() { Species = PetSpecies.Dog, Score = Math.Clamp(t.Dog, 5, 98), Reasons = t.DogReasons, Cautions = t.DogCautions },
+            new() { Species = PetSpecies.Cat, Score = Math.Clamp(t.Cat, 5, 98), Reasons = t.CatReasons, Cautions = t.CatCautions }
+        }.OrderByDescending(r => r.Score).ToList();
+    }
+
+    private static void ScoreSpace(string? space, Tally t)
+    {
+        switch (space)
         {
             case "Small":
-                dog -= 15; cat += 15;
-                catR.Add("Cats adapt well to small homes and apartments.");
-                dogC.Add("A dog in a small home needs several daily walks.");
+                t.Add(-15, 15);
+                t.CatReasons.Add("Cats adapt well to small homes and apartments.");
+                t.DogCautions.Add("A dog in a small home needs several daily walks.");
                 break;
-            case "Large":
-                dog += 15; dogR.Add("Your space gives a dog room to move and play.");
-                break;
-            default:
-                dog += 3; cat += 3; break;
+            case "Large": t.Add(15, 0); t.DogReasons.Add("Your space gives a dog room to move and play."); break;
+            default: t.Add(3, 3); break;
         }
+    }
 
-        switch (a.Activity)
+    private static void ScoreActivity(string? activity, Tally t)
+    {
+        switch (activity)
         {
-            case "High": dog += 15; cat -= 5; dogR.Add("An active lifestyle suits a dog that wants daily exercise."); break;
-            case "Low": dog -= 12; cat += 10; catR.Add("Cats are content with a calmer routine and indoor play."); dogC.Add("Dogs need daily walks no matter the weather."); break;
-            default: dog += 3; cat += 3; break;
+            case "High": t.Add(15, -5); t.DogReasons.Add("An active lifestyle suits a dog that wants daily exercise."); break;
+            case "Low":
+                t.Add(-12, 10);
+                t.CatReasons.Add("Cats are content with a calmer routine and indoor play.");
+                t.DogCautions.Add("Dogs need daily walks no matter the weather.");
+                break;
+            default: t.Add(3, 3); break;
         }
+    }
 
-        switch (a.TimeAtHome)
+    private static void ScoreTime(string? timeAtHome, Tally t)
+    {
+        switch (timeAtHome)
         {
             case "Little":
-                dog -= 18; cat += 10;
-                catR.Add("Cats cope better with long working hours.");
-                dogC.Add("Dogs left alone for long hours can become stressed.");
+                t.Add(-18, 10);
+                t.CatReasons.Add("Cats cope better with long working hours.");
+                t.DogCautions.Add("Dogs left alone for long hours can become stressed.");
                 break;
-            case "Lots": dog += 15; dogR.Add("You have the time dogs need for company, training and walks."); break;
-            default: dog += 4; cat += 4; break;
+            case "Lots": t.Add(15, 0); t.DogReasons.Add("You have the time dogs need for company, training and walks."); break;
+            default: t.Add(4, 4); break;
         }
+    }
 
-        switch (a.Budget)
+    private static void ScoreBudget(string? budget, Tally t)
+    {
+        switch (budget)
         {
-            case "Low": dog -= 8; cat += 4; dogC.Add("Dogs usually cost more in food, grooming and vet visits."); break;
-            case "High": dog += 4; break;
+            case "Low": t.Add(-8, 4); t.DogCautions.Add("Dogs usually cost more in food, grooming and vet visits."); break;
+            case "High": t.Add(4, 0); break;
         }
+    }
 
-        if (a.Experience == "First")
+    private static void ScoreExperience(string? experience, Tally t)
+    {
+        switch (experience)
         {
-            cat += 4; dog -= 2;
-            dogC.Add("Dogs benefit from early training; consider a trainer if this is your first dog.");
+            case "First":
+                t.Add(-2, 4);
+                t.DogCautions.Add("Dogs benefit from early training; consider a trainer if this is your first dog.");
+                break;
+            case "Experienced": t.Add(4, 0); t.DogReasons.Add("Your experience helps with training a dog."); break;
         }
-        else if (a.Experience == "Experienced") { dog += 4; dogR.Add("Your experience helps with training a dog."); }
+    }
 
+    private static void ScoreHousehold(QuizAnswers a, Tally t)
+    {
         if (a.HasYoungChildren)
         {
-            dogC.Add("Supervise young children with any dog and choose a calm, tolerant dog.");
-            catC.Add("Teach children to handle a cat gently.");
+            t.DogCautions.Add("Supervise young children with any dog and choose a calm, tolerant dog.");
+            t.CatCautions.Add("Teach children to handle a cat gently.");
         }
         if (a.HasAllergies)
         {
-            dog -= 8; cat -= 8;
-            dogC.Add("Check allergies with a doctor before adopting any pet.");
-            catC.Add("Cat allergies are common; check with a doctor before adopting.");
+            t.Add(-8, -8);
+            t.DogCautions.Add("Check allergies with a doctor before adopting any pet.");
+            t.CatCautions.Add("Cat allergies are common; check with a doctor before adopting.");
         }
-
-        if (dogR.Count == 0) dogR.Add("Dogs are loyal and love being part of the family routine.");
-        if (catR.Count == 0) catR.Add("Cats are affectionate and relatively independent companions.");
-
-        int Clamp(int v) => Math.Max(5, Math.Min(98, v));
-        return new List<SpeciesRecommendation>
-        {
-            new() { Species = PetSpecies.Dog, Score = Clamp(dog), Reasons = dogR, Cautions = dogC },
-            new() { Species = PetSpecies.Cat, Score = Clamp(cat), Reasons = catR, Cautions = catC }
-        }.OrderByDescending(r => r.Score).ToList();
     }
 }

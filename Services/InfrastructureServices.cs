@@ -188,15 +188,19 @@ public class LocalFileStorage : IFileStorage
         return full;
     }
 
-    private static bool SignatureMatches(string ext, byte[] h) => ext switch
+    // The first bytes of each allowed type, as (position, expected bytes).
+    private static readonly Dictionary<string, (int Offset, byte[] Bytes)[]> Signatures = new()
     {
-        ".jpg" or ".jpeg" => h[0] == 0xFF && h[1] == 0xD8 && h[2] == 0xFF,
-        ".png" => h[0] == 0x89 && h[1] == 0x50 && h[2] == 0x4E && h[3] == 0x47,
-        ".gif" => h[0] == 0x47 && h[1] == 0x49 && h[2] == 0x46 && h[3] == 0x38,
-        ".pdf" => h[0] == 0x25 && h[1] == 0x50 && h[2] == 0x44 && h[3] == 0x46,
-        ".webp" => h[0] == 0x52 && h[1] == 0x49 && h[2] == 0x46 && h[3] == 0x46 && h[8] == 0x57 && h[9] == 0x45 && h[10] == 0x42 && h[11] == 0x50,
-        _ => false
+        [".jpg"] = new[] { (0, new byte[] { 0xFF, 0xD8, 0xFF }) },
+        [".jpeg"] = new[] { (0, new byte[] { 0xFF, 0xD8, 0xFF }) },
+        [".png"] = new[] { (0, new byte[] { 0x89, 0x50, 0x4E, 0x47 }) },
+        [".gif"] = new[] { (0, new byte[] { 0x47, 0x49, 0x46, 0x38 }) },
+        [".pdf"] = new[] { (0, new byte[] { 0x25, 0x50, 0x44, 0x46 }) },
+        [".webp"] = new[] { (0, new byte[] { 0x52, 0x49, 0x46, 0x46 }), (8, new byte[] { 0x57, 0x45, 0x42, 0x50 }) }
     };
+
+    private static bool SignatureMatches(string ext, byte[] h) =>
+        Signatures.TryGetValue(ext, out var parts) && parts.All(p => h.AsSpan(p.Offset, p.Bytes.Length).SequenceEqual(p.Bytes));
 }
 
 public class NotificationService : INotificationService

@@ -8,6 +8,12 @@
         <aside class="auth-side">
             <div>
                 <a class="brand" asp-area="" asp-controller="Home" asp-action="Index"><img src="~/images/logo.svg" alt="" />PetCare</a>
+                <nav class="d-flex flex-wrap gap-3 small mt-3" aria-label="Site">
+                    <a class="text-white" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                    <a class="text-white" asp-area="" asp-controller="Articles" asp-action="Index">Care tips</a>
+                    <a class="text-white" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a>
+                    <a class="text-white" asp-area="" asp-controller="Account" asp-action="Register">Create account</a>
+                </nav>
                 <div class="mt-5">
                     <h2>@(ViewData["SideTitle"] ?? "Every vaccine, visit and meal, remembered.")</h2>
                     <ul class="auth-points auth-extra">
