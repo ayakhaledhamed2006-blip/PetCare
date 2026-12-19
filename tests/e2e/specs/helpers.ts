@@ -155,8 +155,8 @@ export async function addPet(page: Page, name: string) {
 // Fills and sends the booking form for the test vet. `when` is a local time, such as 2027-01-15T10:00.
 export async function sendBooking(page: Page, petName: string, when: string) {
   await page.goto("/Owner/Appointments/Book");
-  // By id, not by label: the "Veterinarian" label is not connected to its list (BUG-007).
-  const vets = page.locator("#vetSelect");
+  // Found by its label, so every booking is also a retest of BUG-007.
+  const vets = page.getByLabel("Veterinarian");
   const vet = vets.locator("option", { hasText: accounts.vet.name }).first();
   await vets.selectOption((await vet.getAttribute("value"))!);
   await page.getByLabel("Pet", { exact: true }).selectOption({ label: petName });

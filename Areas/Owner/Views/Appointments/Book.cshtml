@@ -5,7 +5,7 @@
     <div class="col-lg-7">
         <form asp-action="Book" method="post" class="pc-card pc-card-body" novalidate>
             <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
-            <div class="mb-3"><label asp-for="VeterinarianProfileId" class="form-label"></label><select asp-for="VeterinarianProfileId" asp-items="Model.Vets" class="form-select" id="vetSelect"><option value="">Choose a veterinarian</option></select><span asp-validation-for="VeterinarianProfileId" class="field-validation-error"></span></div>
+            <div class="mb-3"><label asp-for="VeterinarianProfileId" class="form-label"></label><select asp-for="VeterinarianProfileId" asp-items="Model.Vets" class="form-select"><option value="">Choose a veterinarian</option></select><span asp-validation-for="VeterinarianProfileId" class="field-validation-error"></span></div>
             <div class="mb-3"><label asp-for="PetId" class="form-label"></label><select asp-for="PetId" asp-items="Model.Pets" class="form-select"><option value="">Choose a pet</option></select><span asp-validation-for="PetId" class="field-validation-error"></span></div>
             <div class="mb-3"><label asp-for="ScheduledLocal" class="form-label"></label><input asp-for="ScheduledLocal" type="datetime-local" class="form-control" /><span asp-validation-for="ScheduledLocal" class="field-validation-error"></span></div>
             <div class="mb-4"><label asp-for="Reason" class="form-label"></label><textarea asp-for="Reason" class="form-control" rows="4" placeholder="What would you like help with?"></textarea><span asp-validation-for="Reason" class="field-validation-error"></span></div>
@@ -34,7 +34,7 @@
 @section Scripts {
 <script>
     (function () {
-        var sel = document.getElementById('vetSelect'), hint = document.getElementById('hoursHint');
+        var sel = document.getElementById('VeterinarianProfileId'), hint = document.getElementById('hoursHint');
         function show() {
             document.querySelectorAll('.vet-hours').forEach(function (d) { d.hidden = d.dataset.vet !== sel.value; });
             hint.hidden = !!sel.value;
