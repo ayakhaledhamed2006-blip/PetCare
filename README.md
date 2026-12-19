@@ -163,7 +163,8 @@ Alternatively, press **F5** in Visual Studio.
 | `ViewModels` | Data models used by application views |
 | `Views` | Shared Razor views |
 | `wwwroot` | Static CSS, JavaScript, and images |
-| `tests/PetCare.Tests` | Automated tests |
+| `tests/PetCare.Tests` | Unit and integration tests (xUnit) |
+| `tests/e2e` | Browser tests (Playwright) |
 | `docs` | Database documentation and testing checklist |
 
 ## 6. Architecture Overview
@@ -250,6 +251,14 @@ Run the automated tests using:
 ```bash
 dotnet test tests/PetCare.Tests
 ```
+
+Run the browser tests from `tests/e2e` (the site must be running with a test database):
+
+```powershell
+npx.cmd playwright test
+```
+
+`docs/PHASE3_AUTOMATED_TESTS.md` explains the setup and maps each Phase 3 manual test case to its automated test.
 
 For manual testing, follow:
 
