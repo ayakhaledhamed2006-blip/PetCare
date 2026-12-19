@@ -1,4 +1,5 @@
 {
  "admin": { "email": "admin@example.test", "password": "<the Seed:AdminPassword of your test database>" },
- "owner": { "email": "owner@example.test", "password": "<any strong password>", "name": "Test Owner", "phone": "01011112222" }
+ "owner": { "email": "owner@example.test", "password": "<any strong password>", "name": "Test Owner", "phone": "01011112222" },
+ "vet": { "email": "vet@example.test", "password": "<any strong password>", "name": "Test Vet", "phone": "01033334444" }
 }
