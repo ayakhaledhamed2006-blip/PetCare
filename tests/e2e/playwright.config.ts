@@ -10,7 +10,10 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
+    // Phase 6: navigation, journeys and screen size, on two screens.
+    { name: "desktop", testIgnore: /phase3/, use: { ...devices["Desktop Chrome"] } },
+    { name: "mobile", testIgnore: /phase3/, use: { ...devices["Pixel 7"] } },
+    // Phase 3: the manual black box test cases, on the desktop as we ran them by hand.
+    { name: "phase3", testMatch: /phase3/, use: { ...devices["Desktop Chrome"] } },
   ],
 });
